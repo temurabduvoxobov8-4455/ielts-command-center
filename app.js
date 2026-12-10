@@ -2420,80 +2420,119 @@ For students, the central lesson is not to choose between studying and sleeping.
   }
 ];
 
+// Expand the original passage sets into one complete 40-question paper.
+readingPassages[0].questions.push(
+ {q:"Which three elements are identified as benefits of community gardens?",type:"mcq",options:["Food production, social contact and small habitats","Tourism, transport and industrial growth","Housing, retail and road safety","Flood control, energy and public parking"],a:"A",why:"The opening paragraph lists fresh food, social contact and small natural habitats."},
+ {q:"What helped residents make collective decisions in some garden projects?",type:"mcq",options:["Private contracts","Regular meetings","Online advertising","Government inspections"],a:"B",why:"Paragraph two mentions regular meetings where decisions could be made collectively."},
+ {q:"The social value of a garden is unaffected by the way it is managed.",type:"tfng",a:"FALSE",why:"The passage says the strength of the social effect depends on management and access."},
+ {q:"The ecological benefits of gardens depend partly on the amount of surrounding green space.",type:"tfng",a:"TRUE",why:"Paragraph four explicitly identifies surrounding green space as a factor."},
+ {q:"Which issue can make community gardening difficult to sustain?",type:"mcq",options:["Too many educational activities","Competition for land","An excess of public transport","A lack of nearby housing"],a:"B",why:"Paragraph five says land may be required for housing or transport projects."}
+);
+readingPassages[1].questions.push(
+ {q:"Modern libraries may provide computer access and workshops as well as books.",type:"tfng",a:"TRUE",why:"The passage lists computer access and workshops among modern library facilities."},
+ {q:"Electronic lending always requires users to visit a library building.",type:"tfng",a:"FALSE",why:"The passage says electronic lending allows borrowing without visiting a branch."},
+ {q:"Which detail may help a reader judge an online source?",type:"mcq",options:["The colour of its website","The author's expertise","The number of adverts nearby","The age of the computer used"],a:"B",why:"The passage says librarians may teach users to check an author's expertise."},
+ {q:"What may libraries need to provide in order to reduce barriers to digital services?",type:"short",a:"technology guidance",why:"The passage says basic technology guidance can reduce the digital-access barrier. Accept: technology guidance."},
+ {q:"The passage argues that every library should copy the same successful programme.",type:"tfng",a:"FALSE",why:"It explains that local communities have different demands, so copying a programme may not work."}
+);
+readingPassages[2].questions.push(
+ {q:"The passage suggests that the memory formed during initial learning may be fragile.",type:"tfng",a:"TRUE",why:"The second paragraph says memory may be fragile when people first encounter unfamiliar material."},
+ {q:"The term 'consolidation' refers to making memories more durable.",type:"tfng",a:"TRUE",why:"The passage defines consolidation as processes that help memories become more durable."},
+ {q:"A person can learn an unfamiliar topic simply by sleeping without studying it.",type:"tfng",a:"FALSE",why:"The passage states that sleep cannot replace deliberate practice."},
+ {q:"Which factor is identified as important during the initial learning stage?",type:"mcq",options:["Focused attention","Background noise","Longer holidays","Repeatedly changing topics"],a:"A",why:"The third paragraph identifies focused attention and meaningful practice as important."},
+ {q:"Why can it be difficult to identify sleep as the only cause of improved performance?",type:"mcq",options:["People may differ in other ways","Sleep cannot be measured","All tasks use identical memory systems","Researchers cannot compare groups"],a:"A",why:"The passage explains that people who sleep different amounts may also differ in other ways."},
+ {q:"The writer recommends one fixed sleep duration for every person.",type:"tfng",a:"FALSE",why:"The passage says there is no single number that guarantees the same result for everyone."}
+);
+
+let readingTimerInterval = null;
+let readingSecondsRemaining = 3600;
+let readingTestStarted = false;
+let readingTestSubmitted = false;
+let readingStartedAt = null;
+
 function getReadingAttempts() {
-    try {
-        const value = JSON.parse(localStorage.getItem("ieltsReadingAttempts") || "[]");
-        return Array.isArray(value) ? value : [];
-    } catch (error) { return []; }
+ try { const value=JSON.parse(localStorage.getItem("ieltsReadingAttempts")||"[]"); return Array.isArray(value)?value:[]; }
+ catch(error) { return []; }
 }
-
-function loadReadingPassage(id) {
-    const passage = readingPassages.find(item => item.id === id) || readingPassages[0];
-    document.getElementById("readingPassageSelect").value = passage.id;
-    document.getElementById("readingPassageTitle").textContent = passage.title;
-    document.getElementById("readingPassageText").textContent = passage.text;
-    document.getElementById("readingLevel").textContent = passage.level;
-    document.getElementById("readingQuestionList").innerHTML = passage.questions.map((item,index) => {
-        const options = item.type === "tfng"
-            ? ["TRUE","FALSE","NOT GIVEN"].map(value => ({value,label:value}))
-            : item.options.map((value,i) => ({value:["A","B","C","D"][i],label:["A","B","C","D"][i]+". "+value}));
-        return `<div class="reading-question"><p><strong>${index+1}.</strong> ${escapeHTML(item.q)}</p><div class="reading-options">${options.map(option => `<label class="reading-option"><input type="radio" name="readingQ${index}" value="${option.value}" onchange="updateReadingAnswered()"> <span>${escapeHTML(option.label)}</span></label>`).join("")}</div></div>`;
-    }).join("");
-    document.getElementById("readingResult").className = "reading-result";
-    document.getElementById("readingResult").innerHTML = "";
-    updateReadingAnswered();
+function getReadingBand(score) {
+ const rows=[[39,40,9],[37,38,8.5],[35,36,8],[33,34,7.5],[30,32,7],[27,29,6.5],[23,26,6],[19,22,5.5],[15,18,5],[13,14,4.5],[10,12,4],[8,9,3.5],[6,7,3],[4,5,2.5],[2,3,2],[1,1,1],[0,0,0]];
+ const row=rows.find(r=>score>=r[0]&&score<=r[1]); return row?row[2].toFixed(1):"0.0";
 }
-
+function renderReadingTest() {
+ const host=document.getElementById("readingTestSections"); if(!host)return;
+ let number=0;
+ host.innerHTML=readingPassages.map((passage,pIndex)=>{
+  const first=number+1;
+  const questions=passage.questions.map(item=>{
+   const n=++number, idx=n-1; let control="";
+   if(item.type==="tfng") control='<div class="reading-options">'+["TRUE","FALSE","NOT GIVEN"].map(v=>'<label class="reading-option"><input type="radio" name="readingAnswer'+idx+'" data-reading-answer="'+idx+'" value="'+v+'" onchange="updateReadingAnswered()"><span>'+v+'</span></label>').join("")+'</div>';
+   else if(item.type==="mcq") control='<div class="reading-options">'+item.options.map((v,i)=>'<label class="reading-option"><input type="radio" name="readingAnswer'+idx+'" data-reading-answer="'+idx+'" value="'+String.fromCharCode(65+i)+'" onchange="updateReadingAnswered()"><span><b>'+String.fromCharCode(65+i)+'.</b> '+escapeHTML(v)+'</span></label>').join("")+'</div>';
+   else control='<input class="reading-short-answer" type="text" data-reading-answer="'+idx+'" placeholder="Type your answer" aria-label="Answer to question '+n+'" oninput="updateReadingAnswered()">';
+   return '<article class="reading-question" id="readingQuestion'+n+'"><div class="reading-question-prompt"><span class="reading-q-number">'+n+'</span><p>'+escapeHTML(item.q)+'</p></div>'+control+'</article>';
+  }).join("");
+  return '<section class="reading-passage-section" id="readingPassage'+(pIndex+1)+'"><div class="reading-section-heading"><div><span>ACADEMIC READING · PASSAGE '+(pIndex+1)+'</span><h3>'+escapeHTML(passage.title)+'</h3></div><strong>QUESTIONS '+first+'–'+number+'</strong></div><div class="reading-split-layout"><article class="reading-passage"><div class="reading-passage-label">READING PASSAGE '+(pIndex+1)+'</div><div class="reading-passage-text">'+escapeHTML(passage.text)+'</div></article><section class="reading-questions"><div class="reading-question-heading"><span>QUESTIONS '+first+'–'+number+'</span><strong>'+passage.questions.length+' QUESTIONS</strong></div>'+questions+'</section></div></section>';
+ }).join("");
+ updateReadingAnswered();
+}
 function updateReadingAnswered() {
-    const total = readingPassages.find(item => item.id === document.getElementById("readingPassageSelect").value)?.questions.length || 8;
-    const answered = document.querySelectorAll("#readingQuestionList input:checked").length;
-    document.getElementById("readingAnswered").textContent = answered + " / " + total + " answered";
+ const fields=Array.from(document.querySelectorAll("[data-reading-answer]"));
+ const answered=fields.filter(f=>f.type==="radio"?f.checked:f.value.trim()!=="").length;
+ const total=readingPassages.reduce((n,p)=>n+p.questions.length,0);
+ const counter=document.getElementById("readingAnswered"); if(counter)counter.textContent=answered+"/"+total;
+ const fill=document.getElementById("readingProgressFill"); if(fill)fill.style.width=(answered/total*100)+"%";
 }
-
-function submitReadingAnswers() {
-    const id = document.getElementById("readingPassageSelect").value;
-    const passage = readingPassages.find(item => item.id === id);
-    if (!passage) return;
-    const answers = passage.questions.map((item,index) => document.querySelector(`input[name="readingQ${index}"]:checked`)?.value || "");
-    if (answers.some(answer => !answer)) {
-        alert("Please answer all 8 questions before submitting.");
-        return;
-    }
-    const correct = passage.questions.filter((item,index) => answers[index] === item.a).length;
-    const attempt = { id:Date.now().toString(36), passageId:id, title:passage.title, score:correct, total:passage.questions.length, date:getTodayDate() };
-    const attempts = getReadingAttempts();
-    attempts.unshift(attempt);
-    localStorage.setItem("ieltsReadingAttempts", JSON.stringify(attempts.slice(0,100)));
-    const explanations = passage.questions.map((item,index) => {
-        const isCorrect = answers[index] === item.a;
-        return `<div class="reading-explanation"><strong>${index+1}. ${isCorrect ? "Correct" : "Incorrect"} — Answer: ${escapeHTML(item.a)}</strong><br>${escapeHTML(item.why)}</div>`;
-    }).join("");
-    const result = document.getElementById("readingResult");
-    result.className = "reading-result visible";
-    result.innerHTML = `<h4>${correct} / ${passage.questions.length} correct</h4><p>${Math.round(correct/passage.questions.length*100)}% accuracy. Review the explanations below and note any unfamiliar paraphrases.</p>${explanations}`;
-    renderReadingAttempts();
+function updateReadingClock() {
+ const el=document.getElementById("readingTimer"); if(!el)return;
+ el.textContent=String(Math.floor(readingSecondsRemaining/60)).padStart(2,"0")+":"+String(readingSecondsRemaining%60).padStart(2,"0");
+ el.classList.toggle("is-warning",readingSecondsRemaining<=300);
 }
-
-function resetReadingAnswers() {
-    document.querySelectorAll("#readingQuestionList input").forEach(input => { input.checked = false; });
-    document.getElementById("readingResult").className = "reading-result";
-    document.getElementById("readingResult").innerHTML = "";
-    updateReadingAnswered();
+function startReadingTimer() {
+ if(readingTestStarted||readingTestSubmitted)return;
+ readingTestStarted=true; readingStartedAt=Date.now();
+ const status=document.getElementById("readingTimerStatus"),btn=document.getElementById("readingStartBtn");
+ if(status)status.textContent="TEST IN PROGRESS"; if(btn){btn.textContent="TEST STARTED";btn.disabled=true;}
+ readingTimerInterval=setInterval(()=>{
+  if(readingSecondsRemaining>0){readingSecondsRemaining--;updateReadingClock();}
+  if(readingSecondsRemaining<=0){clearInterval(readingTimerInterval);submitFullReadingTest(true);}
+ },1000);
 }
-
+function normalizeReadingAnswer(v){return String(v||"").toLowerCase().trim().replace(/[.,!?;:'"()]/g,"").replace(/\s+/g," ");}
+function submitFullReadingTest(autoSubmit) {
+ if(readingTestSubmitted)return;
+ if(!readingTestStarted&&!autoSubmit&&!confirm("The timer has not been started. Submit this test anyway?"))return;
+ const answers=[];let index=0;
+ readingPassages.forEach(p=>p.questions.forEach(item=>{
+  const first=document.querySelector('input[name="readingAnswer'+index+'"]:checked');
+  const field=document.querySelector('[data-reading-answer="'+index+'"]');
+  const value=first?first.value:(field&&field.type!=="radio"?field.value.trim():"");
+  const accepted=Array.isArray(item.a)?item.a:[item.a];
+  answers.push({answer:value,correctAnswer:accepted[0],correct:accepted.some(a=>normalizeReadingAnswer(a)===normalizeReadingAnswer(value)),why:item.why});
+  index++;
+ }));
+ const score=answers.filter(a=>a.correct).length,total=answers.length;
+ const elapsed=readingTestStarted?Math.max(0,Math.round((Date.now()-readingStartedAt)/1000)):0;
+ readingTestSubmitted=true;if(readingTimerInterval)clearInterval(readingTimerInterval);
+ const status=document.getElementById("readingTimerStatus");if(status)status.textContent=autoSubmit?"TIME EXPIRED":"TEST SUBMITTED";
+ document.querySelectorAll("#readingTestSections input").forEach(f=>f.disabled=true);
+ const attempts=getReadingAttempts();attempts.unshift({id:Date.now().toString(36),title:"Academic Reading Full Test",score,total,band:getReadingBand(score),date:getTodayDate(),elapsed});
+ localStorage.setItem("ieltsReadingAttempts",JSON.stringify(attempts.slice(0,100)));
+ const review=answers.map((a,i)=>'<div class="reading-review-item '+(a.correct?"correct":"incorrect")+'"><div><strong>Q'+(i+1)+' · '+(a.correct?"CORRECT":"INCORRECT")+'</strong><span>Your answer: '+escapeHTML(a.answer||"Not answered")+' · Correct: '+escapeHTML(a.correctAnswer)+'</span></div><p>'+escapeHTML(a.why)+'</p></div>').join("");
+ const result=document.getElementById("readingResult");result.className="reading-result visible";
+ result.innerHTML='<div class="reading-score-summary"><div><span>YOUR SCORE</span><strong>'+score+'<small> / '+total+'</small></strong></div><div><span>ESTIMATED ACADEMIC BAND</span><strong>'+getReadingBand(score)+'</strong></div><div><span>ACCURACY</span><strong>'+Math.round(score/total*100)+'%</strong></div></div><p class="reading-result-note">'+(autoSubmit?"The 60-minute time limit has ended. ":"")+"Your result has been saved. Review the explanations to identify where each answer is supported by the passage.</p><details class=\"reading-review\"><summary>REVIEW ALL 40 ANSWERS</summary>"+review+"</details>";
+ renderReadingAttempts();result.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function resetFullReadingTest() {
+ if(readingTestStarted&&!readingTestSubmitted&&!confirm("Reset the test? Your answers and timer will be cleared."))return;
+ if(readingTimerInterval)clearInterval(readingTimerInterval);
+ readingSecondsRemaining=3600;readingTestStarted=false;readingTestSubmitted=false;readingStartedAt=null;
+ const status=document.getElementById("readingTimerStatus"),btn=document.getElementById("readingStartBtn");
+ if(status)status.textContent="READY TO START";if(btn){btn.textContent="START TEST";btn.disabled=false;}
+ const result=document.getElementById("readingResult");result.className="reading-result";result.innerHTML="";
+ renderReadingTest();updateReadingClock();
+}
 function renderReadingAttempts() {
-    const attempts = getReadingAttempts();
-    const count = document.getElementById("readingAttemptCount");
-    const list = document.getElementById("readingAttemptList");
-    if (!list) return;
-    count.textContent = attempts.length + (attempts.length === 1 ? " ATTEMPT" : " ATTEMPTS");
-    list.innerHTML = attempts.length ? attempts.slice(0,9).map(item => `<article class="reading-attempt"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.date)} · ${item.score}/${item.total} correct (${Math.round(item.score/item.total*100)}%)</span></article>`).join("") : '<p class="reading-empty">Your completed reading sets will appear here.</p>';
+ const attempts=getReadingAttempts(),count=document.getElementById("readingAttemptCount"),list=document.getElementById("readingAttemptList");
+ if(!list)return;if(count)count.textContent=attempts.length+(attempts.length===1?" ATTEMPT":" ATTEMPTS");
+ list.innerHTML=attempts.length?attempts.slice(0,8).map(a=>'<article class="reading-attempt"><strong>'+escapeHTML(a.title||"Reading practice")+'</strong><span>'+escapeHTML(a.date||"")+' · '+a.score+'/'+a.total+' · Band '+escapeHTML(a.band||getReadingBand(a.score||0))+'</span></article>').join(""):'<p class="reading-empty">Your completed full tests will appear here.</p>';
 }
-
-function initReadingPractice() {
-    const select = document.getElementById("readingPassageSelect");
-    if (!select) return;
-    select.innerHTML = readingPassages.map(item => `<option value="${item.id}">${escapeHTML(item.title)}</option>`).join("");
-    loadReadingPassage(readingPassages[0].id);
-    renderReadingAttempts();
-}
+function initReadingPractice(){renderReadingTest();updateReadingClock();renderReadingAttempts();}

@@ -173,6 +173,44 @@ function updateDashboardCounts(){if($("practiceCompleted"))$("practiceCompleted"
 function exportIELTSBackup(){const data={version:2,exportedAt:new Date().toISOString(),totalStudySeconds,studyDays:readJSON(STORAGE.days,[]),scores:readJSON(STORAGE.scores,{}),scoreHistory,mistakes,practiceSessions,readingAttempts,checklist:readJSON(checklistKey(),[])};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="ielts-command-center-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded.");}
 function importIELTSBackup(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data!=="object")throw new Error("Invalid backup");if(!confirm("Restore this backup? Existing local records will be replaced."))return;totalStudySeconds=Number(data.totalStudySeconds)||0;localStorage.setItem(STORAGE.study,String(totalStudySeconds));writeJSON(STORAGE.days,Array.isArray(data.studyDays)?data.studyDays:[]);writeJSON(STORAGE.scores,data.scores||{});scoreHistory=Array.isArray(data.scoreHistory)?data.scoreHistory:[];mistakes=Array.isArray(data.mistakes)?data.mistakes:[];practiceSessions=Array.isArray(data.practiceSessions)?data.practiceSessions:[];readingAttempts=Array.isArray(data.readingAttempts)?data.readingAttempts:[];writeJSON(STORAGE.history,scoreHistory);writeJSON(STORAGE.mistakes,mistakes);writeJSON(STORAGE.practice,practiceSessions);writeJSON(STORAGE.reading,readingAttempts);if(Array.isArray(data.checklist))writeJSON(checklistKey(),data.checklist);refreshApp();toast("Backup restored.");}catch(error){toast("Could not read this backup file.");}const input=$("backupFile");if(input)input.value="";};reader.readAsText(file);}
 function toast(message){const old=document.querySelector(".toast");if(old)old.remove();const el=document.createElement("div");el.className="toast";el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
-function refreshApp(){updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();}
-function init(){if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
+
+/* First-visit profile */
+const PROFILE_KEY = "ielts_user_profile";
+function getUserProfile(){return readJSON(PROFILE_KEY,null);}
+function renderUserProfile(){
+  const profile=getUserProfile(),greeting=$("profileGreeting");
+  if(greeting)greeting.textContent=profile?"Hi, "+profile.name:"Your profile";
+  const banner=document.querySelector(".welcome-banner .eyebrow.light");
+  if(banner)banner.textContent=profile?"WELCOME BACK, "+profile.name.toUpperCase():"YOUR PERSONAL IELTS WORKSPACE";
+}
+function openProfileEditor(){
+  const modal=$("profileModal"),profile=getUserProfile();
+  if(!modal)return;
+  $("profileTitle").textContent=profile?"Update your profile":"Welcome to your study space.";
+  $("profileIntro").textContent=profile?"You can change the name and age shown in your personal dashboard.":"First, tell us what to call you and your age. This profile is used only to personalise your dashboard.";
+  $("profileName").value=profile?.name||"";
+  $("profileAge").value=profile?.age||"";
+  $("profileCancel").style.display=profile?"block":"none";
+  modal.classList.toggle("editing",!!profile);
+  modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+  setTimeout(()=>$("profileName")?.focus(),80);
+}
+function closeProfileEditor(){
+  if(!getUserProfile())return;
+  const modal=$("profileModal");modal?.classList.remove("open");modal?.setAttribute("aria-hidden","true");
+}
+function saveProfile(event){
+  event.preventDefault();
+  const name=$("profileName").value.trim().replace(/\s+/g," ");
+  const age=Number($("profileAge").value);
+  if(name.length<2||name.length>40){toast("Please enter a name between 2 and 40 characters.");return;}
+  if(!Number.isInteger(age)||age<5||age>100){toast("Please enter a valid age.");return;}
+  writeJSON(PROFILE_KEY,{name,age,updatedAt:new Date().toISOString()});
+  renderUserProfile();
+  const modal=$("profileModal");modal?.classList.remove("open");modal?.setAttribute("aria-hidden","true");
+  toast("Profile saved.");
+}
+
+function refreshApp(){renderUserProfile();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();}
+function init(){if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
 document.addEventListener("DOMContentLoaded",init);

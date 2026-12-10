@@ -34,6 +34,9 @@
     <button class="nav-button" onclick="showPage('practice')">
         PRACTICE STUDIO
     </button>
+    <button class="nav-button" onclick="showPage('reading')">
+        READING PRACTICE
+    </button>
 </nav>
 
     <main>
@@ -819,6 +822,42 @@
 
             </div>
 
+        </section>
+
+        <!-- IELTS ACADEMIC READING PRACTICE -->
+        <section class="card reading-card" id="readingPracticeCard">
+            <div class="section-title">
+                <div>
+                    <p class="label">ACADEMIC READING WORKOUT</p>
+                    <h2>READING PRACTICE</h2>
+                </div>
+                <span id="readingAttemptCount">0 ATTEMPTS</span>
+            </div>
+            <p class="reading-intro">Practise with original IELTS-style Academic Reading passages. Each set has 8 questions, instant marking and explanations. These are independent practice materials, not official IELTS questions.</p>
+            <div class="reading-toolbar">
+                <label for="readingPassageSelect">CHOOSE A PASSAGE</label>
+                <select id="readingPassageSelect" onchange="loadReadingPassage(this.value)"></select>
+                <div class="reading-meta"><span id="readingLevel">INTERMEDIATE</span><span>8 QUESTIONS</span><span>Suggested time: 12–15 min</span></div>
+            </div>
+            <div class="reading-workspace">
+                <article class="reading-passage">
+                    <div class="reading-passage-heading"><span>PASSAGE</span><h3 id="readingPassageTitle"></h3></div>
+                    <div id="readingPassageText" class="reading-passage-text"></div>
+                </article>
+                <section class="reading-questions">
+                    <div class="reading-question-heading"><span>YOUR ANSWERS</span><strong id="readingAnswered">0 / 8 answered</strong></div>
+                    <div id="readingQuestionList"></div>
+                    <div class="reading-actions">
+                        <button class="reading-submit" onclick="submitReadingAnswers()">SUBMIT ANSWERS</button>
+                        <button class="reading-reset" onclick="resetReadingAnswers()">RESET</button>
+                    </div>
+                    <div id="readingResult" class="reading-result" aria-live="polite"></div>
+                </section>
+            </div>
+            <div class="reading-history">
+                <div class="practice-history-heading"><div><p class="label">PERFORMANCE TRACKING</p><h3>READING ATTEMPT HISTORY</h3></div></div>
+                <div id="readingAttemptList" class="reading-attempt-list"></div>
+            </div>
         </section>
 
         <!-- WRITING & SPEAKING PRACTICE STUDIO -->

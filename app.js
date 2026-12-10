@@ -2090,6 +2090,110 @@ setTimeout(function () {
 
 }, 900);
 // =========================================
+// WRITING & SPEAKING PRACTICE JOURNAL
+// =========================================
+
+function getPracticeSessions() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("ieltsPracticeSessions") || "[]");
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function savePracticeSession(skill) {
+    const isWriting = skill === "Writing";
+    const type = document.getElementById(isWriting ? "writingType" : "speakingPart").value;
+    const prompt = document.getElementById(isWriting ? "writingPrompt" : "speakingPrompt").value.trim();
+    const notes = document.getElementById(isWriting ? "writingNotes" : "speakingNotes").value.trim();
+    const bandRaw = document.getElementById(isWriting ? "writingBand" : "speakingBand").value;
+    const minutesRaw = document.getElementById(isWriting ? "writingMinutes" : "speakingMinutes").value;
+
+    if (!prompt) {
+        alert("Please add the question, topic or a short description first.");
+        return;
+    }
+
+    const band = bandRaw === "" ? null : Number(bandRaw);
+    const minutes = minutesRaw === "" ? null : Number(minutesRaw);
+
+    if (band !== null && (!Number.isFinite(band) || band < 0 || band > 9 || band * 2 % 1 !== 0)) {
+        alert("Band score must be between 0 and 9, in 0.5 increments.");
+        return;
+    }
+    if (minutes !== null && (!Number.isFinite(minutes) || minutes < 0 || minutes > 180)) {
+        alert("Please enter a valid duration between 0 and 180 minutes.");
+        return;
+    }
+
+    const sessions = getPracticeSessions();
+    sessions.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        skill,
+        type,
+        prompt,
+        notes,
+        band,
+        minutes,
+        date: getTodayDate(),
+        createdAt: Date.now()
+    });
+
+    localStorage.setItem("ieltsPracticeSessions", JSON.stringify(sessions));
+
+    ["writingPrompt", "writingBand", "writingMinutes", "writingNotes",
+     "speakingPrompt", "speakingBand", "speakingMinutes", "speakingNotes"]
+        .forEach(id => { const field = document.getElementById(id); if (field) field.value = ""; });
+
+    renderPracticeSessions();
+}
+
+function renderPracticeSessions() {
+    const list = document.getElementById("practiceSessionList");
+    const count = document.getElementById("practiceCount");
+    if (!list) return;
+
+    const filter = document.getElementById("practiceFilter")?.value || "All";
+    const allSessions = getPracticeSessions();
+    const sessions = filter === "All" ? allSessions : allSessions.filter(item => item.skill === filter);
+
+    if (count) count.textContent = allSessions.length + (allSessions.length === 1 ? " SESSION" : " SESSIONS");
+
+    if (!sessions.length) {
+        list.innerHTML = '<p class="empty-practice">No sessions here yet. Save your first Writing or Speaking practice above.</p>';
+        return;
+    }
+
+    list.innerHTML = sessions.slice(0, 30).map(item => {
+        const bandText = item.band === null || item.band === undefined ? "Band not added" : "Band " + Number(item.band).toFixed(1);
+        const timeText = item.minutes ? item.minutes + " min" : "";
+        return `
+            <article class="practice-entry">
+                <div class="practice-entry-top">
+                    <span class="practice-tag ${item.skill.toLowerCase()}">${escapeHTML(item.skill)}</span>
+                    <span class="practice-entry-date">${escapeHTML(item.date || "")}</span>
+                </div>
+                <div class="practice-entry-title">${escapeHTML(item.type || "")}</div>
+                <p class="practice-entry-prompt">${escapeHTML(item.prompt || "")}</p>
+                ${item.notes ? `<p class="practice-entry-notes"><strong>Notes:</strong> ${escapeHTML(item.notes)}</p>` : ""}
+                <div class="practice-entry-bottom">
+                    <strong>${bandText}</strong>
+                    <span>${timeText}</span>
+                    <button onclick="deletePracticeSession('${item.id}')">DELETE</button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function deletePracticeSession(id) {
+    const sessions = getPracticeSessions().filter(item => item.id !== id);
+    localStorage.setItem("ieltsPracticeSessions", JSON.stringify(sessions));
+    renderPracticeSessions();
+}
+
+// =========================================
 // TWO-PAGE NAVIGATION
 // =========================================
 
@@ -2101,23 +2205,25 @@ function showPage(page) {
     const cards = main.querySelectorAll(".card");
     buttons.forEach(button => button.classList.remove("active"));
 
+    cards.forEach(card => { card.style.display = "block"; });
+
     if (page === "dashboard") {
         buttons[0]?.classList.add("active");
-        cards.forEach(card => { card.style.display = "block"; });
-
-        [".mistake-card", ".history-card", ".chart-card", ".skill-card"].forEach(selector => {
+        [".mistake-card", ".history-card", ".chart-card", ".skill-card", ".practice-card"].forEach(selector => {
             const card = document.querySelector(selector);
             if (card) card.style.display = "none";
         });
     } else if (page === "ielts") {
         buttons[1]?.classList.add("active");
-        cards.forEach(card => { card.style.display = "block"; });
-
-        [".timer-card", ".stats-card"].forEach(selector => {
-            document.querySelectorAll(selector).forEach(card => {
-                card.style.display = "none";
-            });
+        [".timer-card", ".stats-card", ".practice-card"].forEach(selector => {
+            document.querySelectorAll(selector).forEach(card => { card.style.display = "none"; });
         });
+    } else if (page === "practice") {
+        buttons[2]?.classList.add("active");
+        cards.forEach(card => { card.style.display = "none"; });
+        const practiceCard = document.querySelector(".practice-card");
+        if (practiceCard) practiceCard.style.display = "block";
+        renderPracticeSessions();
     }
 }
 

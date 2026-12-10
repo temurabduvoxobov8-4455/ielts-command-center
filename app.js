@@ -164,616 +164,65 @@ function setTimer(minutes) {
 
 
 // =====================================
-// 25 DAY IELTS PLAN
+// FLEXIBLE DAILY STUDY CHECKLIST
+// No fixed challenge length or day navigation.
 // =====================================
 
-const plans = {
-
-    1: [
-        "Full Listening diagnostic test",
-        "Full Reading diagnostic test",
-        "Writing Task 2 — timed essay",
-        "Speaking Part 1 + Part 2",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    2: [
-        "Listening — distractors",
-        "Reading — True / False / Not Given",
-        "Grammar accuracy practice",
-        "Speaking Part 1",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    3: [
-        "Listening — paraphrases",
-        "Reading — Matching Headings",
-        "Writing — Introduction + Thesis",
-        "Speaking practice",
-        "Vocabulary review",
-        "Grammar review"
-    ],
-
-    4: [
-        "Listening Section 3",
-        "Reading — Matching Information",
-        "Speaking Part 2",
-        "Complex sentence practice",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    5: [
-        "Full Listening test",
-        "Listening mistake analysis",
-        "Writing Task 2",
-        "Speaking Part 3",
-        "Vocabulary review",
-        "Grammar review"
-    ],
-
-    6: [
-        "Full Reading test",
-        "Reading mistake analysis",
-        "Vocabulary — synonyms",
-        "Speaking fluency",
-        "Listening practice",
-        "Grammar review"
-    ],
-
-    7: [
-        "Writing Task 1 — Line Graph",
-        "Writing Task 1 — Bar Chart",
-        "Listening practice",
-        "Speaking Part 2",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    8: [
-        "Reading difficult passages",
-        "Listening Section 4",
-        "Writing Task 2",
-        "Speaking Part 3",
-        "Grammar practice",
-        "Vocabulary review"
-    ],
-
-    9: [
-        "Full Listening test",
-        "Paraphrase training",
-        "Grammar accuracy",
-        "Vocabulary review",
-        "Speaking practice",
-        "Mistake analysis"
-    ],
-
-    10: [
-        "Full Reading test",
-        "Reading timing practice",
-        "Writing Task 1",
-        "Speaking mock test",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    11: [
-        "Writing Task 2 — Agree / Disagree",
-        "Essay correction",
-        "Listening Section 3",
-        "Speaking Part 3",
-        "Grammar review",
-        "Vocabulary review"
-    ],
-
-    12: [
-        "Reading difficult questions",
-        "Listening multiple choice",
-        "Writing Task 1",
-        "Speaking Part 2",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    13: [
-        "FULL IELTS MOCK TEST",
-        "Analyse Listening",
-        "Analyse Reading",
-        "Analyse Writing",
-        "Analyse Speaking",
-        "Record your scores"
-    ],
-
-    14: [
-        "Fix Listening mistakes",
-        "Fix Reading mistakes",
-        "Grammar review",
-        "Vocabulary review",
-        "Speaking fluency",
-        "Mistake analysis"
-    ],
-
-    15: [
-        "Listening intensive practice",
-        "Listening Section 3 + 4",
-        "Dictation practice",
-        "Paraphrase training",
-        "Vocabulary review",
-        "Mistake analysis"
-    ],
-
-    16: [
-        "Reading intensive practice",
-        "Full Reading test",
-        "Timing improvement",
-        "Vocabulary review",
-        "Grammar practice",
-        "Mistake analysis"
-    ],
-
-    17: [
-        "Writing Task 1 intensive",
-        "Charts and graphs",
-        "Overview practice",
-        "Grammar correction",
-        "Vocabulary review",
-        "Rewrite mistakes"
-    ],
-
-    18: [
-        "Writing Task 2 intensive",
-        "Essay planning",
-        "Body paragraph practice",
-        "Full essay",
-        "Grammar correction",
-        "Vocabulary review"
-    ],
-
-    19: [
-        "Speaking Part 1",
-        "Speaking Part 2",
-        "Speaking Part 3",
-        "Full Speaking mock",
-        "Grammar accuracy",
-        "Self-analysis"
-    ],
-
-    20: [
-        "FULL IELTS MOCK TEST",
-        "Listening analysis",
-        "Reading analysis",
-        "Writing analysis",
-        "Speaking analysis",
-        "Record scores"
-    ],
-
-    21: [
-        "Review repeated mistakes",
-        "Grammar accuracy",
-        "Vocabulary review",
-        "Speaking fluency",
-        "Listening practice",
-        "Reading practice"
-    ],
-
-    22: [
-        "Full Listening",
-        "Full Reading",
-        "Listening analysis",
-        "Reading analysis",
-        "Vocabulary review",
-        "Mistake review"
-    ],
-
-    23: [
-        "Writing Task 1 timed",
-        "Writing Task 2 timed",
-        "Self-correction",
-        "Speaking practice",
-        "Grammar review",
-        "Vocabulary review"
-    ],
-
-    24: [
-        "FINAL FULL IELTS MOCK",
-        "Check all scores",
-        "Analyse weaknesses",
-        "Final improvement",
-        "Speaking practice",
-        "Vocabulary review"
-    ],
-
-    25: [
-        "Light Listening",
-        "Light Reading",
-        "Speaking practice",
-        "Vocabulary review",
-        "Grammar review",
-        "Final preparation"
-    ]
-
-};
-
-
-// =====================================
-// CURRENT DAY
-// =====================================
-
-let currentDay = 1;
-
-
-// =====================================
-// DAY BUTTONS
-// =====================================
-
-function createDayButtons() {
-
-    const container =
-        document.getElementById("dayButtons");
-
-    if (!container) return;
-
-    container.innerHTML = "";
-
-    for (let day = 1; day <= 25; day++) {
-
-        const button =
-            document.createElement("button");
-
-        button.className = "day-button";
-
-        button.textContent = day;
-
-        button.onclick = function () {
-
-            currentDay = day;
-
-            loadSelectedDay();
-
-        };
-
-        container.appendChild(button);
-
-    }
-
+function getDailyChecklistKey() {
+    return "ielts_daily_checklist_" + getTodayDate();
 }
 
+function loadDailyChecklist() {
+    const tasks = document.querySelectorAll(".task input");
+    let checked = [];
 
-// =====================================
-// LOAD DAY
-// =====================================
-
-function loadDay(day) {
-
-    const dayNumber =
-        document.getElementById("dayNumber");
-
-    if (dayNumber) {
-
-        dayNumber.textContent = day;
-
+    try {
+        checked = JSON.parse(localStorage.getItem(getDailyChecklistKey()) || "[]");
+        if (!Array.isArray(checked)) checked = [];
+    } catch (error) {
+        checked = [];
     }
-
-    const dayPlan = plans[day];
-
-    if (!dayPlan) return;
-
-    const tasks =
-        document.querySelectorAll(".task span");
 
     tasks.forEach(function (task, index) {
-
-        if (dayPlan[index]) {
-
-            task.textContent =
-                dayPlan[index];
-
-        }
-
+        task.checked = checked[index] === true;
     });
 
-    const daysLeft =
-        document.getElementById("daysLeft");
-
-    if (daysLeft) {
-
-        daysLeft.textContent =
-            (25 - day) + " DAYS LEFT";
-
-    }
-
+    updateProgressBar();
 }
 
-
-// =====================================
-// LOAD SELECTED DAY
-// =====================================
-
-function loadSelectedDay() {
-
-    loadDay(currentDay);
-
-    const planTitle =
-        document.getElementById("planTitle");
-
-    if (planTitle) {
-
-        planTitle.textContent =
-            "Day " + currentDay + " Plan";
-
-    }
-
-    document
-        .querySelectorAll(".day-button")
-        .forEach(function (button, index) {
-
-            button.classList.toggle(
-                "active",
-                index + 1 === currentDay
-            );
-
-        });
-
-    loadProgress();
-
-}
-
-
-// =====================================
-// NEXT DAY
-// =====================================
-
-function nextDay() {
-
-    if (currentDay < 25) {
-
-        currentDay++;
-
-        loadSelectedDay();
-
-    }
-
-}
-
-
-// =====================================
-// PREVIOUS DAY
-// =====================================
-
-function previousDay() {
-
-    if (currentDay > 1) {
-
-        currentDay--;
-
-        loadSelectedDay();
-
-    }
-
-}
-
-
-// =====================================
-// SAVE DAILY PROGRESS
-// =====================================
-
-function saveProgress() {
-
-    const tasks =
-        document.querySelectorAll(".task input");
-
-    const checked = [];
-
-    tasks.forEach(function (task, index) {
-
-        checked[index] =
-            task.checked;
-
-    });
+function saveDailyChecklist() {
+    const checked = Array.from(
+        document.querySelectorAll(".task input")
+    ).map(task => task.checked);
 
     localStorage.setItem(
-        "day_" + currentDay,
+        getDailyChecklistKey(),
         JSON.stringify(checked)
     );
-
 }
-
-
-// =====================================
-// LOAD DAILY PROGRESS
-// =====================================
-
-function loadProgress() {
-
-    const saved =
-        localStorage.getItem(
-            "day_" + currentDay
-        );
-
-    const tasks =
-        document.querySelectorAll(".task input");
-
-    if (saved) {
-
-        try {
-
-            const checked =
-                JSON.parse(saved);
-
-            tasks.forEach(function (task, index) {
-
-                task.checked =
-                    checked[index] || false;
-
-            });
-
-        } catch (error) {
-
-            tasks.forEach(function (task) {
-
-                task.checked = false;
-
-            });
-
-        }
-
-    } else {
-
-        tasks.forEach(function (task) {
-
-            task.checked = false;
-
-        });
-
-    }
-
-    updateProgressBar();
-
-}
-
-
-// =====================================
-// DAILY PROGRESS
-// =====================================
 
 function updateProgress() {
-
+    saveDailyChecklist();
     updateProgressBar();
-
-    saveProgress();
-
-    updateOverallProgress();
-
 }
-
-
-// =====================================
-// DAILY PROGRESS BAR
-// =====================================
 
 function updateProgressBar() {
+    const tasks = document.querySelectorAll(".task input");
+    if (!tasks.length) return;
 
-    const tasks =
-        document.querySelectorAll(".task input");
+    const completed = Array.from(tasks).filter(task => task.checked).length;
+    const percentage = Math.round((completed / tasks.length) * 100);
 
-    if (tasks.length === 0) return;
+    const progress = document.getElementById("progress");
+    const progressText = document.getElementById("progressText");
+    const overallProgress = document.getElementById("overallProgress");
+    const overallProgressBar = document.getElementById("overallProgressBar");
 
-    let completed = 0;
-
-    tasks.forEach(function (task) {
-
-        if (task.checked) {
-
-            completed++;
-
-        }
-
-    });
-
-    const percentage =
-        Math.round(
-            (completed / tasks.length) * 100
-        );
-
-    const progress =
-        document.getElementById("progress");
-
-    const progressText =
-        document.getElementById("progressText");
-
-    if (progress) {
-
-        progress.style.width =
-            percentage + "%";
-
-    }
-
-    if (progressText) {
-
-        progressText.textContent =
-            percentage + "%";
-
-    }
-
+    if (progress) progress.style.width = percentage + "%";
+    if (progressText) progressText.textContent = completed + " / " + tasks.length;
+    if (overallProgress) overallProgress.textContent = percentage + "%";
+    if (overallProgressBar) overallProgressBar.style.width = percentage + "%";
 }
-
-
-// =====================================
-// OVERALL PROGRESS
-// =====================================
-
-function updateOverallProgress() {
-
-    const totalTasks = 25 * 6;
-
-    let completedTasks = 0;
-
-    for (let day = 1; day <= 25; day++) {
-
-        const saved =
-            localStorage.getItem("day_" + day);
-
-        if (!saved) continue;
-
-        try {
-
-            const checked =
-                JSON.parse(saved);
-
-            checked.forEach(function (value) {
-
-                if (value === true) {
-
-                    completedTasks++;
-
-                }
-
-            });
-
-        } catch (error) {
-
-            console.log(
-                "Progress data error:",
-                error
-            );
-
-        }
-
-    }
-
-    const percentage =
-        Math.round(
-            (completedTasks / totalTasks) * 100
-        );
-
-    const progressBar =
-        document.getElementById(
-            "overallProgressBar"
-        );
-
-    const progressText =
-        document.getElementById(
-            "overallProgress"
-        );
-
-    if (progressBar) {
-
-        progressBar.style.width =
-            percentage + "%";
-
-    }
-
-    if (progressText) {
-
-        progressText.textContent =
-            percentage + "%";
-
-    }
-
-}
-
 
 // =====================================
 // IELTS SCORE TRACKER
@@ -2404,11 +1853,7 @@ updateDisplay();
 
 updateStudyTimeDisplay();
 
-createDayButtons();
-
-loadSelectedDay();
-
-updateOverallProgress();
+loadDailyChecklist();
 
 loadScores();
 
@@ -2587,7 +2032,7 @@ setTimeout(function () {
     }
 
     if (subtitle) {
-        subtitle.textContent = "IELTS 7.0 • 25-DAY CHALLENGE";
+        subtitle.textContent = "YOUR PERSONAL IELTS PREPARATION SPACE";
     }
 
 
@@ -2645,172 +2090,37 @@ setTimeout(function () {
 
 }, 900);
 // =========================================
-// TWO PAGE NAVIGATION
+// TWO-PAGE NAVIGATION
 // =========================================
 
 function showPage(page) {
-
     const main = document.querySelector("main");
     const buttons = document.querySelectorAll(".nav-button");
-
     if (!main) return;
 
     const cards = main.querySelectorAll(".card");
-
-    buttons.forEach(button => {
-        button.classList.remove("active");
-    });
+    buttons.forEach(button => button.classList.remove("active"));
 
     if (page === "dashboard") {
-
         buttons[0]?.classList.add("active");
+        cards.forEach(card => { card.style.display = "block"; });
 
-        cards.forEach(card => {
-            card.style.display = "block";
-        });
-
-        // Dashboard'da faqat asosiy bo'limlar
-        const hideCards = [
-            ".mistake-card",
-            ".history-card",
-            ".chart-card",
-            ".skill-card"
-        ];
-
-        hideCards.forEach(selector => {
+        [".mistake-card", ".history-card", ".chart-card", ".skill-card"].forEach(selector => {
             const card = document.querySelector(selector);
             if (card) card.style.display = "none";
         });
-
-    }
-
-    if (page === "ielts") {
-
+    } else if (page === "ielts") {
         buttons[1]?.classList.add("active");
+        cards.forEach(card => { card.style.display = "block"; });
 
-        cards.forEach(card => {
-            card.style.display = "block";
-        });
-
-        // IELTS Center'da asosiy dashboard kartalarini yashirish
-        const hideCards = [
-            ".timer-card",
-            ".stats-card"
-        ];
-
-        hideCards.forEach(selector => {
-
+        [".timer-card", ".stats-card"].forEach(selector => {
             document.querySelectorAll(selector).forEach(card => {
                 card.style.display = "none";
             });
-
         });
-
     }
 }
+
 setTimeout(function () {
     showPage("dashboard");
-}, 1000);s
-const hideCards = [
-    ".mistake-card",
-    ".history-card",
-    ".chart-card",
-    ".skill-card"
-];
-// =========================================
-// TODAY'S MISSION
-// =========================================
-
-setTimeout(function () {
-
-    const main = document.querySelector("main");
-
-    if (!main) return;
-
-    const mission = document.createElement("section");
-
-    mission.className = "mission-card";
-
-    mission.innerHTML = `
-        <div class="mission-header">
-            <div>
-                <p class="mission-label">DAILY COMMAND</p>
-                <h2>TODAY'S MISSION</h2>
-            </div>
-
-            <span class="mission-day">
-                DAY <strong id="missionDay">1</strong>
-            </span>
-        </div>
-
-        <div class="mission-list">
-
-            <div class="mission-item">
-                <span>??</span>
-                <div>
-                    <strong>LISTENING</strong>
-                    <small>Complete one listening practice</small>
-                </div>
-            </div>
-
-            <div class="mission-item">
-                <span>??</span>
-                <div>
-                    <strong>READING</strong>
-                    <small>Complete one reading practice</small>
-                </div>
-            </div>
-
-            <div class="mission-item">
-                <span>??</span>
-                <div>
-                    <strong>WRITING</strong>
-                    <small>Write one IELTS task</small>
-                </div>
-            </div>
-
-            <div class="mission-item">
-                <span>??</span>
-                <div>
-                    <strong>SPEAKING</strong>
-                    <small>Practice speaking for 15 minutes</small>
-                </div>
-            </div>
-
-            <div class="mission-item">
-                <span>??</span>
-                <div>
-                    <strong>VOCABULARY</strong>
-                    <small>Learn 20 useful words</small>
-                </div>
-            </div>
-
-            <div class="mission-item">
-                <span>??</span>
-                <div>
-                    <strong>MISTAKE REVIEW</strong>
-                    <small>Review your previous mistakes</small>
-                </div>
-            </div>
-
-        </div>
-    `;
-
-    main.parentNode.insertBefore(mission, main);
-
-}, 1100);
-// =========================================
-// DASHBOARD MISSION TITLE
-// =========================================
-
-setInterval(function () {
-
-    const planTitle = document.getElementById("planTitle");
-    const dayNumber = document.getElementById("dayNumber");
-
-    if (!planTitle || !dayNumber) return;
-
-    planTitle.textContent =
-        "TODAY'S MISSION — DAY " + dayNumber.textContent;
-
-}, 300);
+}, 1000);

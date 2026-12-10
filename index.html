@@ -30,7 +30,7 @@
     <main class="main-area">
       <header class="topbar">
         <div><span class="eyebrow" id="pageEyebrow">YOUR STUDY OVERVIEW</span><h1 id="pageTitle">Dashboard</h1></div>
-        <div class="topbar-right"><span class="today-chip" id="todayLabel"></span><button class="icon-button" title="Export backup" onclick="exportIELTSBackup()">↓</button></div>
+        <div class="topbar-right"><span class="today-chip" id="todayLabel"></span><span id="cloudSyncStatus" class="cloud-sync-status">LOCAL SAVE</span><button class="button button-primary cloud-auth-button" id="cloudAuthButton" onclick="openCloudAuth()">Continue with Google</button><button class="icon-button" title="Export backup" onclick="exportIELTSBackup()">↓</button></div>
       </header>
 
       <section class="page active" id="page-dashboard">
@@ -129,9 +129,27 @@
         <p class="disclaimer">All 40 texts and questions are original IELTS-style practice material, not official IELTS test content. Scores are for practice and are not official band results.</p>
       </section>
 
-      <footer class="app-footer"><span>IELTS COMMAND CENTER</span><span>Your progress is stored locally in this browser.</span></footer>
+      <footer class="app-footer"><span>IELTS COMMAND CENTER</span><span id="footerSaveStatus">Saved in this browser until cloud sync is connected.</span></footer>
     </main>
   </div>
+  <div class="auth-overlay" id="cloudAuthModal" aria-hidden="true">
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authDialogTitle">
+      <button class="auth-close" onclick="closeCloudAuth()" aria-label="Close">×</button>
+      <div class="auth-brand-mark">IC</div>
+      <span class="eyebrow">YOUR PERSONAL STUDY SPACE</span>
+      <h2 id="authDialogTitle">Keep your progress safe.</h2>
+      <p>Sign in with Google to sync your IELTS scores, study time, notes and Reading results across devices.</p>
+      <div class="security-points"><span>✓ Google account sign-in</span><span>✓ Automatic reCAPTCHA bot protection</span><span>✓ Private cloud data for your account</span></div>
+      <button class="button button-primary auth-google-button" id="googleSignInButton" onclick="signInWithGoogle()">Continue with Google</button>
+      <small id="authSetupMessage">Cloud sign-in needs a Firebase project configuration first.</small>
+    </section>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="app.js"></script>
+  <script src="cloud-sync.js"></script>
 </body>
 </html>

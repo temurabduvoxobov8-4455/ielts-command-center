@@ -137,7 +137,7 @@ function recordStudyDay(){const days=readJSON(STORAGE.days,[]);if(!days.includes
 function updateStudyStreak(){const days=readJSON(STORAGE.days,[]).slice().sort().reverse();let streak=0;let cursor=new Date(today()+"T12:00:00");if(days.length){const latest=new Date(days[0]+"T12:00:00");const gap=Math.round((cursor-latest)/86400000);if(gap===1)cursor.setDate(cursor.getDate()-1);}for(const day of days){const d=new Date(day+"T12:00:00");const diff=Math.round((cursor-d)/86400000);if(diff===0){streak++;cursor.setDate(cursor.getDate()-1);}else if(diff>0)break;}if($("studyStreak"))$("studyStreak").textContent=streak;}
 function updateStudyTimeDisplay(){if($("totalStudyTime"))$("totalStudyTime").textContent=Math.floor(totalStudySeconds/3600)+"h "+Math.floor(totalStudySeconds%3600/60)+"m";}
 function renderFocusTimer(){if($("timer"))$("timer").textContent=String(Math.floor(focusSeconds/60)).padStart(2,"0")+":"+String(focusSeconds%60).padStart(2,"0");}
-function startTimer(){if(focusRunning)return;focusRunning=true;recordStudyDay();updateStudyStreak();if($("timerState"))$("timerState").textContent="SESSION IN PROGRESS";focusInterval=setInterval(()=>{if(focusSeconds>0){focusSeconds--;totalStudySeconds++;localStorage.setItem(STORAGE.study,String(totalStudySeconds));renderFocusTimer();updateStudyTimeDisplay();}else{pauseTimer();if($("timerState"))$("timerState").textContent="SESSION COMPLETE";toast("Focus session completed.");}},1000);}
+function startTimer(){if(focusRunning)return;focusRunning=true;recordStudyDay();updateStudyStreak();if($("timerState"))$("timerState").textContent="SESSION IN PROGRESS";focusInterval=setInterval(()=>{if(focusSeconds>0){focusSeconds--;totalStudySeconds++;localStorage.setItem(STORAGE.study,String(totalStudySeconds));localStorage.setItem(dailyStudyKey(today()),String((Number(localStorage.getItem(dailyStudyKey(today())))||0)+1));renderFocusTimer();updateStudyTimeDisplay();renderWeeklyGoals();}else{pauseTimer();if($("timerState"))$("timerState").textContent="SESSION COMPLETE";toast("Focus session completed.");}},1000);}
 function pauseTimer(){if(focusInterval)clearInterval(focusInterval);focusInterval=null;focusRunning=false;if($("timerState"))$("timerState").textContent="SESSION PAUSED";}
 function resetTimer(){pauseTimer();focusSeconds=50*60;renderFocusTimer();if($("timerState"))$("timerState").textContent="READY WHEN YOU ARE";}
 function setTimer(minutes){pauseTimer();focusSeconds=minutes*60;renderFocusTimer();document.querySelectorAll(".timer-presets button").forEach(b=>b.classList.toggle("selected",b.textContent.trim()===minutes+" min"||(minutes===120&&b.textContent.includes("2 hours"))));if($("timerState"))$("timerState").textContent="READY WHEN YOU ARE";}
@@ -176,7 +176,37 @@ function toast(message){const old=document.querySelector(".toast");if(old)old.re
 
 /* First-visit profile */
 const PROFILE_KEY = "ielts_user_profile";
+const GOALS_KEY = "ielts_user_goals";
+const dailyStudyKey = date => "ielts_study_seconds_" + date;
 function getUserProfile(){return readJSON(PROFILE_KEY,null);}
+
+function saveGoals(){
+  const band=$("goalBand").value,examDate=$("goalExamDate").value,hours=Number($("goalWeeklyHours").value);
+  if(band!==""&&!validBand(band)){toast("Target band must be between 0 and 9.");return;}
+  if(!Number.isInteger(hours)||hours<1||hours>80){toast("Weekly target must be between 1 and 80 hours.");return;}
+  if(examDate&&examDate<today()){toast("Exam date cannot be in the past.");return;}
+  writeJSON(GOALS_KEY,{band:band===""?"":Number(band),examDate,weeklyHours:hours});
+  renderWeeklyGoals();toast("Your IELTS goals have been saved.");
+}
+function renderWeeklyGoals(){
+  const saved=readJSON(GOALS_KEY,{weeklyHours:10});
+  if($("goalBand")&&document.activeElement!==$("goalBand"))$("goalBand").value=saved.band??"";
+  if($("goalExamDate")&&document.activeElement!==$("goalExamDate"))$("goalExamDate").value=saved.examDate||"";
+  if($("goalWeeklyHours")&&document.activeElement!==$("goalWeeklyHours"))$("goalWeeklyHours").value=saved.weeklyHours||10;
+  const now=new Date(today()+"T12:00:00"),day=(now.getDay()+6)%7,monday=new Date(now);monday.setDate(now.getDate()-day);
+  let seconds=0;const daily=[];
+  for(let i=0;i<7;i++){const date=new Date(monday);date.setDate(monday.getDate()+i);const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");const value=Number(localStorage.getItem(dailyStudyKey(key)))||0;daily.push(value);seconds+=value;}
+  const hours=Number(saved.weeklyHours)||10,target=hours*3600,pct=Math.min(100,Math.round(seconds/target*100));
+  if($("weeklyStudyTime"))$("weeklyStudyTime").textContent=Math.floor(seconds/3600)+"h "+Math.floor(seconds%3600/60)+"m";
+  if($("weeklyGoalLabel"))$("weeklyGoalLabel").textContent=(seconds/3600).toFixed(1)+" / "+hours+" hours";
+  if($("weeklyGoalBar"))$("weeklyGoalBar").style.width=pct+"%";
+  if($("weeklyGoalMessage"))$("weeklyGoalMessage").textContent=seconds>=target?"Weekly target reached. Excellent consistency.":Math.max(0,Math.ceil((target-seconds)/3600))+" more study hour(s) to reach this week's target.";
+  const daysHost=$("weeklyStudyDays");
+  if(daysHost){const labels=["M","T","W","T","F","S","S"];daysHost.innerHTML=labels.map((label,i)=>'<span class="'+(daily[i]>0?"active":"")+(i===day?" today":"")+'" title="'+label+": "+Math.floor(daily[i]/60)+" study minutes"+'">'+label+'</span>').join("");}
+  const countdown=$("goalCountdown");
+  if(countdown){if(saved.examDate){const diff=Math.ceil((new Date(saved.examDate+"T12:00:00")-now)/86400000);countdown.textContent=diff===0?"Exam day":diff+" days to exam";}else countdown.textContent=saved.band?"Target band "+Number(saved.band).toFixed(1):"Set your target";}
+}
+
 function renderUserProfile(){
   const profile=getUserProfile(),greeting=$("profileGreeting");
   if(greeting)greeting.textContent=profile?"Hi, "+profile.name:"Your profile";
@@ -211,6 +241,6 @@ function saveProfile(event){
   toast("Profile saved.");
 }
 
-function refreshApp(){renderUserProfile();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();}
+function refreshApp(){renderUserProfile();renderWeeklyGoals();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();}
 function init(){if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
 document.addEventListener("DOMContentLoaded",init);

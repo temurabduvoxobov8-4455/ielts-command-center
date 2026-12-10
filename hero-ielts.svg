@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" role="img" aria-labelledby="title desc">
+<title id="title">IELTS learning journey</title><desc id="desc">A glowing London skyline with Big Ben, an open book, stars and a rising progress path.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a9c8ff" stop-opacity=".3"/><stop offset="1" stop-color="#4c72e8" stop-opacity=".04"/></linearGradient>
+ <linearGradient id="tower" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b8d0ff"/></linearGradient>
+ <linearGradient id="book" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e6ff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="385" cy="245" r="205" fill="url(#sky)"/>
+<circle cx="385" cy="245" r="174" fill="none" stroke="#d8e5ff" stroke-width="2" stroke-dasharray="5 13" opacity=".7"/>
+<circle cx="385" cy="245" r="145" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/>
+<g fill="#fff" opacity=".9"><path d="m125 112 7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/><path d="m568 95 5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><circle cx="575" cy="345" r="4"/><circle cx="175" cy="280" r="3"/></g>
+<g transform="translate(390 58)" filter="url(#glow)">
+ <path d="M-43 355h150V338H94V65H82V36H67V10H-7v26h-15v29h-21z" fill="url(#tower)" stroke="#fff" stroke-width="3"/>
+ <path d="M-7 10h74v26H-7zM-22 65h104v30H-22z" fill="#7c9de8"/>
+ <path d="M-7 36h74M-43 95H94M-30 135H82M-30 205H82M-30 275H82" stroke="#7898df" stroke-width="5" opacity=".7"/>
+ <circle cx="30" cy="160" r="33" fill="#f8fbff" stroke="#7697e3" stroke-width="7"/>
+ <circle cx="30" cy="160" r="25" fill="none" stroke="#a9bee9" stroke-width="2"/>
+ <path d="M30 139v22l15 10" fill="none" stroke="#4d69b5" stroke-width="4" stroke-linecap="round"/>
+ <path d="M-25 338V230h-13v108M82 338V230h13v108" fill="#c8d9fb"/>
+ <path d="M-8 10 30-20 68 10" fill="#d9e6ff" stroke="#fff" stroke-width="3"/>
+</g>
+<g transform="translate(125 300)" filter="url(#glow)">
+ <path d="M0 28Q70-2 140 28v122Q70 120 0 150z" fill="url(#book)" stroke="#fff" stroke-width="5"/>
+ <path d="M140 28Q210-2 280 28v122q-70-30-140 0z" fill="#eaf1ff" stroke="#fff" stroke-width="5"/>
+ <path d="M140 28v122M25 55q45-16 88-2M25 82q45-16 88-2M25 109q45-16 88-2M168 53q45-16 88-2M168 80q45-16 88-2M168 107q45-16 88-2" fill="none" stroke="#91aee9" stroke-width="5" stroke-linecap="round"/>
+</g>
+<path d="M95 430Q235 380 335 414T620 398" fill="none" stroke="#b9d0ff" stroke-width="3" stroke-dasharray="8 11" opacity=".8"/>
+<g transform="translate(560 220)"><circle r="48" fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><path d="m0-25 7 18 19 1-15 12 5 19L0 14l-16 11 5-19-15-12 19-1z" fill="#fff" opacity=".9"/></g>
+<g fill="#fff" opacity=".9"><circle cx="260" cy="130" r="5"/><circle cx="300" cy="95" r="3"/><circle cx="630" cy="290" r="5"/></g>
+</svg>

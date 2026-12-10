@@ -2420,6 +2420,23 @@ For students, the central lesson is not to choose between studying and sleeping.
   }
 ];
 
+// Add depth and context so each passage feels closer to a sustained Academic text.
+readingPassages[0].text += `
+
+In addition to ecological improvements, restored river corridors can influence how cities respond to extreme weather. During heavy rainfall, a connected floodplain may temporarily hold water that would otherwise place pressure on drains and underground infrastructure. This does not remove the need for conventional flood protection, particularly in areas with dense housing. It can, however, form one element of a broader strategy that combines engineering with natural processes. The approach is sometimes described as working with a river rather than attempting to control every part of it.
+
+The economic effects are also uneven. A more attractive riverfront may encourage visitors and support nearby businesses, but rising property values can make an area less affordable for existing residents. Urban planners therefore increasingly discuss who benefits from environmental improvements and how those benefits can be shared. Public access, affordable facilities and early consultation can help ensure that restoration serves the wider community rather than only attracting investment.`;
+readingPassages[1].text += `
+
+The question of inclusion is particularly important for people who are unfamiliar with digital systems. A person may avoid using an online public service not because the service is unavailable, but because its instructions are confusing or because previous experiences have reduced their confidence. Patient, face-to-face support can make the difference between having access in theory and being able to use a service independently. Libraries are well placed to provide this kind of assistance because they are generally open to the public and are not organised around a single age group or profession.
+
+Nevertheless, the expansion of services can create difficult choices about staff responsibilities. Librarians may be expected to support technology, organise community events, manage collections and protect users' privacy. Without sufficient training and realistic staffing levels, these expectations can become unsustainable. Some library systems respond by working with specialist organisations, while keeping responsibility for the overall quality and accessibility of the service. The challenge is to introduce new activities without weakening the reliable services that visitors already depend on.`;
+readingPassages[2].text += `
+
+The influence of targets is not limited to public institutions. Businesses may evaluate customer-service teams by the number of calls handled, researchers may be judged by publication totals, and online platforms may reward the amount of time users spend on a site. Each measure can provide useful information, but each can also encourage behaviour that is difficult to justify when viewed against the organisation's broader aims. A customer-service worker who is rewarded only for short calls, for example, may have little incentive to resolve a complicated problem fully. The resulting statistic may improve even as customer experience deteriorates.
+
+A further difficulty is that indicators can become outdated. A measure designed for a stable environment may be unsuitable when the work itself changes. New technology can make some tasks faster while creating new responsibilities that were not included in the original assessment. Regular review is therefore not simply an administrative exercise. It allows an organisation to ask whether its indicators still represent the outcomes that matter, whether unintended effects have appeared and whether the people being assessed have a reasonable opportunity to explain those effects. Good measurement depends on thoughtful design as much as accurate data collection.`;
+
 // Expand the original passage sets into one complete 40-question paper.
 readingPassages[0].questions.push(
  {q:"Which three elements are identified as benefits of community gardens?",type:"mcq",options:["Food production, social contact and small habitats","Tourism, transport and industrial growth","Housing, retail and road safety","Flood control, energy and public parking"],a:"A",why:"The opening paragraph lists fresh food, social contact and small natural habitats."},

@@ -243,3 +243,51 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .welcome-banner:after{right:12%}
  .passage-card:hover,.stat-card:hover{transform:none}
 }
+
+
+/* === MOTION DESIGN UPDATE === */
+@keyframes heroSheen{0%{transform:translateX(-130%) rotate(14deg);opacity:0}15%{opacity:.55}55%{opacity:.25}100%{transform:translateX(240%) rotate(14deg);opacity:0}}
+@keyframes orbitSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes orbitCounter{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes corePulse{0%,100%{box-shadow:0 0 0 0 #ffffff20,0 0 28px #ffffff18;transform:scale(1)}50%{box-shadow:0 0 0 13px #ffffff08,0 0 48px #ffffff35;transform:scale(1.045)}}
+@keyframes tagFloat{0%,100%{translate:0 0;rotate:-2deg}50%{translate:0 -11px;rotate:2deg}}
+@keyframes ambientDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(16px,-13px,0) scale(1.06)}}
+@keyframes softGlow{0%,100%{opacity:.28;scale:.94}50%{opacity:.65;scale:1.08}}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes brandShine{0%,70%,100%{background-position:0% 50%}35%{background-position:100% 50%}}
+@keyframes dotBreathe{0%,100%{box-shadow:0 0 0 0 #4169e130}50%{box-shadow:0 0 0 6px #4169e100}}
+.welcome-banner,.reading-intro-banner{isolation:isolate}
+.welcome-banner:before,.reading-intro-banner:before{content:"";position:absolute;z-index:-1;inset:-40% auto -40% -35%;width:34%;background:linear-gradient(90deg,transparent,#ffffff30,transparent);filter:blur(3px);transform:translateX(-130%) rotate(14deg);animation:heroSheen 8s ease-in-out infinite;pointer-events:none}
+.welcome-banner:after{content:"";position:absolute;z-index:0;width:260px;height:260px;border-radius:50%;right:13%;top:-145px;background:radial-gradient(circle,#ffffff25 0%,#ffffff08 48%,transparent 70%);animation:ambientDrift 9s ease-in-out infinite;pointer-events:none}
+.banner-art{z-index:1;perspective:700px}
+.banner-art .orbit-one{animation:orbitSpin 22s linear infinite;border-style:dashed;border-color:#ffffff75}
+.banner-art .orbit-two{animation:orbitCounter 17s linear infinite}
+.banner-core{animation:corePulse 4.5s ease-in-out infinite}
+.float-tag{animation:tagFloat 4s ease-in-out infinite}
+.tag-two{animation-delay:-1.8s}
+.brand-mark{background-size:180% 180%;animation:brandShine 7s ease-in-out infinite, dotBreathe 4s ease-in-out infinite}
+.page.active>.panel,.page.active>.dashboard-grid,.page.active>.stat-grid,.page.active>.welcome-banner,.page.active>.reading-intro-banner,.page.active>.page-intro{animation:riseIn .65s cubic-bezier(.2,.75,.25,1) both}
+.page.active>.stat-grid{animation-delay:.08s}
+.page.active>.dashboard-grid{animation-delay:.16s}
+.page.active>.goals-panel{animation:riseIn .7s .22s both}
+.page.active>.quick-panel{animation:riseIn .7s .3s both}
+.stat-card,.panel,.passage-card,.quick-links button,.nav-button,.button,.icon-button{transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease,background-color .28s ease}
+.stat-card:hover,.panel:hover{box-shadow:0 14px 36px rgba(27,48,87,.085)}
+.stat-card:hover{transform:translateY(-4px)}
+.quick-links button:hover{transform:translateY(-4px);border-color:#cbd7fb;box-shadow:0 10px 22px #4169e112}
+.nav-button:hover{transform:translateX(4px)}
+.button:active,.icon-button:active{transform:scale(.97)}
+.button-primary{position:relative;overflow:hidden}
+.button-primary:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff35 48%,transparent 70%);transform:translateX(-120%);transition:transform .65s ease}
+.button-primary:hover:after{transform:translateX(120%)}
+.today-chip{animation:dotBreathe 5s ease-in-out infinite}
+.profile-chip{transition:background .25s ease,transform .25s ease}
+.profile-chip:hover{transform:translateY(-2px);background:#edf2ff}
+.reading-count{animation:corePulse 5s ease-in-out infinite}
+.reading-count:before{content:"";position:absolute;inset:-9px;border:1px solid #ffffff30;border-radius:50%;animation:orbitSpin 18s linear infinite}
+.reading-count{position:relative}
+.progress-track>div{background-size:200% 100%;animation:progressFlow 4s linear infinite}
+@keyframes progressFlow{from{background-position:0% 50%}to{background-position:200% 50%}}
+.score-field input:focus,.form-label input:focus,.form-label textarea:focus,.mistake-tools input:focus{transition:box-shadow .2s,border-color .2s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:760px){.welcome-banner:after{right:-20%;opacity:.55}.banner-art .orbit-one{width:145px;height:145px}.banner-art .orbit-two{width:175px;height:105px}}

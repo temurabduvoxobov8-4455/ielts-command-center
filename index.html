@@ -824,40 +824,24 @@
 
         </section>
 
-        <!-- IELTS ACADEMIC READING PRACTICE -->
+        <!-- FULL-LENGTH IELTS ACADEMIC READING TEST -->
         <section class="card reading-card" id="readingPracticeCard">
-            <div class="section-title">
-                <div>
-                    <p class="label">ACADEMIC READING WORKOUT</p>
-                    <h2>READING PRACTICE</h2>
-                </div>
-                <span id="readingAttemptCount">0 ATTEMPTS</span>
-            </div>
-            <p class="reading-intro">Practise with original IELTS-style Academic Reading passages. Each set has 8 questions, instant marking and explanations. These are independent practice materials, not official IELTS questions.</p>
-            <div class="reading-toolbar">
-                <label for="readingPassageSelect">CHOOSE A PASSAGE</label>
-                <select id="readingPassageSelect" onchange="loadReadingPassage(this.value)"></select>
-                <div class="reading-meta"><span id="readingLevel">INTERMEDIATE</span><span>8 QUESTIONS</span><span>Suggested time: 12–15 min</span></div>
-            </div>
-            <div class="reading-workspace">
-                <article class="reading-passage">
-                    <div class="reading-passage-heading"><span>PASSAGE</span><h3 id="readingPassageTitle"></h3></div>
-                    <div id="readingPassageText" class="reading-passage-text"></div>
-                </article>
-                <section class="reading-questions">
-                    <div class="reading-question-heading"><span>YOUR ANSWERS</span><strong id="readingAnswered">0 / 8 answered</strong></div>
-                    <div id="readingQuestionList"></div>
-                    <div class="reading-actions">
-                        <button class="reading-submit" onclick="submitReadingAnswers()">SUBMIT ANSWERS</button>
-                        <button class="reading-reset" onclick="resetReadingAnswers()">RESET</button>
-                    </div>
-                    <div id="readingResult" class="reading-result" aria-live="polite"></div>
-                </section>
-            </div>
-            <div class="reading-history">
-                <div class="practice-history-heading"><div><p class="label">PERFORMANCE TRACKING</p><h3>READING ATTEMPT HISTORY</h3></div></div>
-                <div id="readingAttemptList" class="reading-attempt-list"></div>
-            </div>
+          <div class="reading-hero">
+            <div><p class="label">COMPUTER-DELIVERED TEST MODE</p><h2>IELTS ACADEMIC READING</h2>
+            <p class="reading-intro">A complete original practice paper: three substantial passages, 40 questions and one 60-minute clock. Work through the whole test in one continuous workspace.</p></div>
+            <div class="reading-clock-panel"><span>TIME REMAINING</span><strong id="readingTimer">60:00</strong><small id="readingTimerStatus">READY TO START</small></div>
+          </div>
+          <div class="reading-control-bar">
+            <div class="reading-test-stats"><span><b>3</b> PASSAGES</span><span><b>40</b> QUESTIONS</span><span><b>60</b> MINUTES</span><span><b id="readingAnswered">0/40</b> ANSWERED</span></div>
+            <div class="reading-control-actions"><button class="reading-start" id="readingStartBtn" onclick="startReadingTimer()">START TEST</button><button class="reading-reset" onclick="resetFullReadingTest()">RESET TEST</button></div>
+          </div>
+          <div class="reading-progress-track"><div id="readingProgressFill"></div></div>
+          <nav class="reading-passage-nav"><a href="#readingPassage1">PASSAGE 1 · Q1–13</a><a href="#readingPassage2">PASSAGE 2 · Q14–26</a><a href="#readingPassage3">PASSAGE 3 · Q27–40</a></nav>
+          <div id="readingTestSections" class="reading-test-sections"></div>
+          <div class="reading-submit-panel"><div><strong>READY TO FINISH?</strong><p>You may submit at any time. Unanswered questions will be marked incorrect.</p></div><button class="reading-submit" onclick="submitFullReadingTest(false)">SUBMIT FULL TEST</button></div>
+          <div id="readingResult" class="reading-result" aria-live="polite"></div>
+          <div class="reading-history"><div class="practice-history-heading"><div><p class="label">PERFORMANCE TRACKING</p><h3>READING TEST HISTORY</h3></div><span id="readingAttemptCount">0 ATTEMPTS</span></div><div id="readingAttemptList" class="reading-attempt-list"></div></div>
+          <p class="reading-disclaimer">Original IELTS-style practice material, not an official IELTS paper. The band score is an estimate for practice.</p>
         </section>
 
         <!-- WRITING & SPEAKING PRACTICE STUDIO -->

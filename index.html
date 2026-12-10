@@ -1,928 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>IELTS Command Center</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f9fc">
+  <meta name="description" content="A personal IELTS preparation dashboard with progress analytics and a 40-passage reading library.">
+  <title>IELTS Command Center</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" onclick="showPage('dashboard');return false">
+        <span class="brand-mark">IC</span><span><strong>IELTS COMMAND</strong><small>PERSONAL STUDY SPACE</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <button class="nav-button active" data-page="dashboard" onclick="showPage('dashboard')"><span>◫</span> Dashboard</button>
+        <button class="nav-button" data-page="ielts" onclick="showPage('ielts')"><span>◈</span> IELTS analytics</button>
+        <button class="nav-button" data-page="practice" onclick="showPage('practice')"><span>✎</span> Practice studio</button>
+        <button class="nav-button" data-page="reading" onclick="showPage('reading')"><span>▤</span> Reading library <em>40</em></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon">✦</span><strong>Small steps. Real progress.</strong><p>Consistency makes your preparation measurable.</p></div>
+        <span class="sidebar-version">IELTS COMMAND CENTER · 2.0</span>
+      </div>
+    </aside>
 
-<div class="app">
+    <main class="main-area">
+      <header class="topbar">
+        <div><span class="eyebrow" id="pageEyebrow">YOUR STUDY OVERVIEW</span><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="topbar-right"><span class="today-chip" id="todayLabel"></span><button class="icon-button" title="Export backup" onclick="exportIELTSBackup()">↓</button></div>
+      </header>
 
-    <!-- HEADER -->
-    <header>
-
-        <div>
-            <h1>IELTS COMMAND CENTER</h1>
-            <p>YOUR PERSONAL IELTS PREPARATION SPACE</p>
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-banner">
+          <div><span class="eyebrow light">YOUR PERSONAL IELTS WORKSPACE</span><h2>Build your next band,<br>one focused session at a time.</h2><p>Track your study routine, keep your results organised and practise with purpose.</p><button class="button button-white" onclick="showPage('reading')">Explore 40 Reading passages <span>→</span></button></div>
+          <div class="banner-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="banner-core">IELTS<br><b>9.0</b></div><span class="float-tag tag-one">FOCUS</span><span class="float-tag tag-two">PROGRESS</span></div>
         </div>
-    </header>
 
-    <nav class="main-navigation">
-    <button class="nav-button active" onclick="showPage('dashboard')">
-        DASHBOARD
-    </button>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total study time</span><span class="stat-icon blue">◷</span></div><strong id="totalStudyTime">0h 0m</strong><small>Time recorded in your sessions</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Study streak</span><span class="stat-icon amber">✦</span></div><strong><span id="studyStreak">0</span><small class="inline-unit"> days</small></strong><small>Consecutive active days</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Reading completed</span><span class="stat-icon violet">▤</span></div><strong id="readingCompleted">0</strong><small>Passages completed</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Practice sessions</span><span class="stat-icon green">✓</span></div><strong id="practiceCompleted">0</strong><small>Writing and speaking records</small></article>
+        </div>
 
-    <button class="nav-button" onclick="showPage('ielts')">
-        IELTS CENTER
-    </button>
-    <button class="nav-button" onclick="showPage('practice')">
-        PRACTICE STUDIO
-    </button>
-    <button class="nav-button" onclick="showPage('reading')">
-        READING PRACTICE
-    </button>
-</nav>
-
-    <main>
-
-
-        <!-- TIMER -->
-        <section class="card timer-card">
-
-            <p class="label">STUDY TIMER</p>
-
-            <div id="timer">50:00</div>
-
-            <div class="timer-buttons">
-
-                <button onclick="startTimer()">START</button>
-                <button onclick="pauseTimer()">PAUSE</button>
-                <button onclick="resetTimer()">RESET</button>
-
+        <div class="dashboard-grid">
+          <section class="panel timer-panel">
+            <div class="panel-heading"><div><span class="eyebrow">STAY CONSISTENT</span><h3>Focus timer</h3></div><span class="soft-pill">STUDY MODE</span></div>
+            <div class="timer-face"><strong id="timer">50:00</strong><span id="timerState">READY WHEN YOU ARE</span></div>
+            <div class="timer-controls"><button class="button button-primary" onclick="startTimer()">Start session</button><button class="button button-outline" onclick="pauseTimer()">Pause</button><button class="button button-quiet" onclick="resetTimer()">Reset</button></div>
+            <div class="timer-presets"><button onclick="setTimer(25)">25 min</button><button class="selected" onclick="setTimer(50)">50 min</button><button onclick="setTimer(90)">90 min</button><button onclick="setTimer(120)">2 hours</button></div>
+          </section>
+          <section class="panel checklist-panel">
+            <div class="panel-heading"><div><span class="eyebrow">DAILY ROUTINE</span><h3>Today's checklist</h3></div><span id="progressText" class="soft-pill">0 / 6</span></div>
+            <div class="progress-track"><div id="progress"></div></div>
+            <div class="checklist">
+              <label class="task"><input type="checkbox" onchange="updateProgress()"><span class="custom-check"></span><span>Listening practice</span></label>
+              <label class="task"><input type="checkbox" onchange="updateProgress()"><span class="custom-check"></span><span>Reading practice</span></label>
+              <label class="task"><input type="checkbox" onchange="updateProgress()"><span class="custom-check"></span><span>Writing practice</span></label>
+              <label class="task"><input type="checkbox" onchange="updateProgress()"><span class="custom-check"></span><span>Speaking practice</span></label>
+              <label class="task"><input type="checkbox" onchange="updateProgress()"><span class="custom-check"></span><span>Vocabulary review</span></label>
+              <label class="task"><input type="checkbox" onchange="updateProgress()"><span class="custom-check"></span><span>Review mistakes</span></label>
             </div>
-
-            <div class="presets">
-
-                <button onclick="setTimer(25)">25 MIN</button>
-                <button onclick="setTimer(50)">50 MIN</button>
-                <button onclick="setTimer(90)">90 MIN</button>
-
-            </div>
-
-        </section>
-
-
-        <!-- FLEXIBLE DAILY STUDY CHECKLIST -->
-        <section class="card">
-
-            <div class="section-title">
-
-                <h2 id="planTitle">My Study Checklist</h2>
-
-                <span id="progressText">
-                    0%
-                </span>
-
-            </div>
-
-            <div class="progress-bar">
-
-                <div id="progress"></div>
-
-            </div>
-
-
-            <label class="task">
-                <input type="checkbox" onchange="updateProgress()">
-                <span>Listening</span>
-            </label>
-
-            <label class="task">
-                <input type="checkbox" onchange="updateProgress()">
-                <span>Reading</span>
-            </label>
-
-            <label class="task">
-                <input type="checkbox" onchange="updateProgress()">
-                <span>Writing</span>
-            </label>
-
-            <label class="task">
-                <input type="checkbox" onchange="updateProgress()">
-                <span>Speaking</span>
-            </label>
-
-            <label class="task">
-                <input type="checkbox" onchange="updateProgress()">
-                <span>Vocabulary</span>
-            </label>
-
-            <label class="task">
-                <input type="checkbox" onchange="updateProgress()">
-                <span>Mistake Review</span>
-            </label>
-
-        </section>
-
-
-        <!-- DAILY PRACTICE COMPLETION -->
-        <section class="card stats-card">
-
-            <p class="label">OVERALL PROGRESS</p>
-
-            <div class="overall-number" id="overallProgress">
-                0%
-            </div>
-
-            <div class="progress-bar">
-
-                <div id="overallProgressBar"></div>
-
-            </div>
-
-            <p class="stats-description">
-                Today's checklist completion
-            </p>
-
-        </section>
-
-
-        <!-- TOTAL STUDY TIME -->
-        <section class="card stats-card">
-
-            <p class="label">TOTAL STUDY TIME</p>
-
-            <div class="overall-number" id="totalStudyTime">
-                0h 0m
-            </div>
-
-            <p class="stats-description">
-                Time spent studying
-            </p>
-
-        </section>
-
-
-        <!-- STUDY STREAK -->
-        <section class="card stats-card streak-card">
-
-            <p class="label">STUDY STREAK</p>
-
-            <div class="overall-number" id="studyStreak">
-                0
-            </div>
-
-            <p class="stats-description">
-                consecutive study days
-            </p>
-
-        </section>
-
-
-        <!-- IELTS SCORE TRACKER -->
-        <!-- PERSONAL DATA BACKUP -->
-        <section class="card backup-card">
-            <div class="section-title">
-                <div>
-                    <p class="label">YOUR DATA, UNDER YOUR CONTROL</p>
-                    <h2>BACKUP & RESTORE</h2>
-                </div>
-                <span>LOCAL BACKUP</span>
-            </div>
-            <p class="backup-description">Download a copy of your study time, scores, mistakes, daily checklist and Writing & Speaking journal. You can restore it on this browser later.</p>
-            <div class="backup-actions">
-                <button class="backup-export" onclick="exportIELTSBackup()">DOWNLOAD BACKUP</button>
-                <label class="backup-import" for="backupFile">RESTORE FROM FILE</label>
-                <input id="backupFile" type="file" accept=".json,application/json" onchange="importIELTSBackup(this.files[0])">
-            </div>
-            <p class="backup-note">This creates a file on your device; it is not automatic cloud sync. Keep the file somewhere safe.</p>
-        </section>
-
-        <section class="card score-card">
-
-            <div class="section-title">
-
-                <h2>IELTS SCORE TRACKER</h2>
-
-                <span id="overallBand">
-                    0.0
-                </span>
-
-            </div>
-
-
-            <div class="score-grid">
-
-
-                <div class="score-item">
-
-                    <span>LISTENING</span>
-
-                    <input
-                        type="number"
-                        id="listeningScore"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                        oninput="calculateOverall(); updateSkillAnalysis()"
-                    >
-
-                </div>
-
-
-                <div class="score-item">
-
-                    <span>READING</span>
-
-                    <input
-                        type="number"
-                        id="readingScore"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                        oninput="calculateOverall(); updateSkillAnalysis()"
-                    >
-
-                </div>
-
-
-                <div class="score-item">
-
-                    <span>WRITING</span>
-
-                    <input
-                        type="number"
-                        id="writingScore"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                        oninput="calculateOverall(); updateSkillAnalysis()"
-                    >
-
-                </div>
-
-
-                <div class="score-item">
-
-                    <span>SPEAKING</span>
-
-                    <input
-                        type="number"
-                        id="speakingScore"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                        oninput="calculateOverall(); updateSkillAnalysis()"
-                    >
-
-                </div>
-
-            </div>
-
-
-            <div class="score-result">
-
-                <span>OVERALL BAND</span>
-
-                <strong id="overallBandLarge">
-                    0.0
-                </strong>
-
-            </div>
-
-        </section>
-
-
-        <!-- MISTAKE NOTEBOOK -->
-        <section class="card mistake-card">
-
-            <div class="section-title">
-
-                <div>
-
-                    <p class="label">
-                        ERROR ANALYSIS
-                    </p>
-
-                    <h2>
-                        MISTAKE NOTEBOOK
-                    </h2>
-
-                </div>
-
-                <span id="mistakeCount">
-                    0 MISTAKES
-                </span>
-
-            </div>
-
-
-            <div class="mistake-form">
-
-
-                <div class="mistake-field">
-
-                    <label for="mistakeSkill">
-                        SKILL
-                    </label>
-
-                    <select id="mistakeSkill">
-
-                        <option value="Listening">
-                            Listening
-                        </option>
-
-                        <option value="Reading">
-                            Reading
-                        </option>
-
-                        <option value="Writing">
-                            Writing
-                        </option>
-
-                        <option value="Speaking">
-                            Speaking
-                        </option>
-
-                    </select>
-
-                </div>
-
-
-                <div class="mistake-field">
-
-                    <label for="mistakeText">
-                        YOUR MISTAKE
-                    </label>
-
-                    <textarea
-                        id="mistakeText"
-                        placeholder="Write what you got wrong..."
-                    ></textarea>
-
-                </div>
-
-
-                <div class="mistake-field">
-
-                    <label for="correctText">
-                        CORRECT VERSION
-                    </label>
-
-                    <textarea
-                        id="correctText"
-                        placeholder="Write the correct answer or explanation..."
-                    ></textarea>
-
-                </div>
-
-
-                <button
-                    class="add-mistake-button"
-                    onclick="addMistake()"
-                >
-                    + ADD MISTAKE
-                </button>
-
-            </div>
-
-
-            <div class="mistake-tools">
-
-                <input
-                    type="text"
-                    id="mistakeSearch"
-                    placeholder="Search mistakes..."
-                    oninput="filterMistakes()"
-                >
-
-                <select
-                    id="mistakeFilter"
-                    onchange="filterMistakes()"
-                >
-
-                    <option value="All">
-                        All Skills
-                    </option>
-
-                    <option value="Listening">
-                        Listening
-                    </option>
-
-                    <option value="Reading">
-                        Reading
-                    </option>
-
-                    <option value="Writing">
-                        Writing
-                    </option>
-
-                    <option value="Speaking">
-                        Speaking
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <div id="mistakeList"></div>
-
-        </section>
-
-
-        <!-- SCORE HISTORY -->
-        <section class="card history-card">
-
-            <div class="section-title">
-
-                <div>
-
-                    <p class="label">
-                        PERFORMANCE TRACKING
-                    </p>
-
-                    <h2>
-                        IELTS SCORE HISTORY
-                    </h2>
-
-                </div>
-
-                <span id="historyCount">
-                    0 TESTS
-                </span>
-
-            </div>
-
-
-            <div class="history-form">
-
-
-                <div class="history-input">
-
-                    <label>
-                        LISTENING
-                    </label>
-
-                    <input
-                        type="number"
-                        id="historyListening"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                    >
-
-                </div>
-
-
-                <div class="history-input">
-
-                    <label>
-                        READING
-                    </label>
-
-                    <input
-                        type="number"
-                        id="historyReading"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                    >
-
-                </div>
-
-
-                <div class="history-input">
-
-                    <label>
-                        WRITING
-                    </label>
-
-                    <input
-                        type="number"
-                        id="historyWriting"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                    >
-
-                </div>
-
-
-                <div class="history-input">
-
-                    <label>
-                        SPEAKING
-                    </label>
-
-                    <input
-                        type="number"
-                        id="historySpeaking"
-                        min="0"
-                        max="9"
-                        step="0.5"
-                        placeholder="0.0"
-                    >
-
-                </div>
-
-            </div>
-
-
-            <button
-                class="save-history-button"
-                onclick="saveScoreHistory()"
-            >
-                + SAVE TEST RESULT
-            </button>
-
-
-            <div id="scoreHistoryList"></div>
-
-        </section>
-
-
-        <!-- IELTS PROGRESS CHART -->
-        <section class="card chart-card">
-
-            <div class="section-title">
-
-                <div>
-
-                    <p class="label">
-                        PERFORMANCE ANALYSIS
-                    </p>
-
-                    <h2>
-                        IELTS PROGRESS
-                    </h2>
-
-                </div>
-
-                <span id="chartBestScore">
-                    BEST: 0.0
-                </span>
-
-            </div>
-
-
-            <div class="chart-wrapper">
-
-                <canvas id="scoreChart"></canvas>
-
-            </div>
-
-        </section>
-
-
-        <!-- PROGRESS SUMMARY -->
-        <section class="card summary-card">
-
-            <div class="section-title">
-
-                <div>
-
-                    <p class="label">
-                        SMART ANALYSIS
-                    </p>
-
-                    <h2>
-                        PROGRESS SUMMARY
-                    </h2>
-
-                </div>
-
-                <span id="summaryStatus">
-                    KEEP GOING
-                </span>
-
-            </div>
-
-
-            <div class="summary-grid">
-
-
-                <div class="summary-box">
-
-                    <span>
-                        LAST OVERALL
-                    </span>
-
-                    <strong id="summaryLastScore">
-                        0.0
-                    </strong>
-
-                </div>
-
-
-                <div class="summary-box">
-
-                    <span>
-                        BEST OVERALL
-                    </span>
-
-                    <strong id="summaryBestScore">
-                        0.0
-                    </strong>
-
-                </div>
-
-
-                <div class="summary-box">
-
-                    <span>
-                        TO TARGET
-                    </span>
-
-                    <strong id="summaryToTarget">
-                        7.0
-                    </strong>
-
-                </div>
-
-
-                <div class="summary-box">
-
-                    <span>
-                        STRONGEST SKILL
-                    </span>
-
-                    <strong id="summaryStrongest">
-                        —
-                    </strong>
-
-                </div>
-
-            </div>
-
-        </section>
-
-
-        <!-- SKILL ANALYSIS -->
-        <section class="card skill-card">
-
-            <div class="section-title">
-
-                <div>
-
-                    <p class="label">
-                        SKILL BREAKDOWN
-                    </p>
-
-                    <h2>
-                        SKILL ANALYSIS
-                    </h2>
-
-                </div>
-
-                <span id="skillAverage">
-                    AVERAGE: 0.0
-                </span>
-
-            </div>
-
-
-            <div class="skill-list">
-
-
-                <!-- LISTENING -->
-                <div class="skill-row">
-
-                    <div class="skill-info">
-
-                        <span>
-                            LISTENING
-                        </span>
-
-                        <input
-                            type="number"
-                            id="analysisListening"
-                            min="0"
-                            max="9"
-                            step="0.5"
-                            value="0"
-                            oninput="updateSkillAnalysis()"
-                        >
-
-                    </div>
-
-                    <div class="skill-bar">
-
-                        <div
-                            id="skillListeningBar"
-                            class="skill-bar-fill"
-                        ></div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- READING -->
-                <div class="skill-row">
-
-                    <div class="skill-info">
-
-                        <span>
-                            READING
-                        </span>
-
-                        <input
-                            type="number"
-                            id="analysisReading"
-                            min="0"
-                            max="9"
-                            step="0.5"
-                            value="0"
-                            oninput="updateSkillAnalysis()"
-                        >
-
-                    </div>
-
-                    <div class="skill-bar">
-
-                        <div
-                            id="skillReadingBar"
-                            class="skill-bar-fill"
-                        ></div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- WRITING -->
-                <div class="skill-row">
-
-                    <div class="skill-info">
-
-                        <span>
-                            WRITING
-                        </span>
-
-                        <input
-                            type="number"
-                            id="analysisWriting"
-                            min="0"
-                            max="9"
-                            step="0.5"
-                            value="0"
-                            oninput="updateSkillAnalysis()"
-                        >
-
-                    </div>
-
-                    <div class="skill-bar">
-
-                        <div
-                            id="skillWritingBar"
-                            class="skill-bar-fill"
-                        ></div>
-
-                    </div>
-
-                </div>
-
-
-                <!-- SPEAKING -->
-                <div class="skill-row">
-
-                    <div class="skill-info">
-
-                        <span>
-                            SPEAKING
-                        </span>
-
-                        <input
-                            type="number"
-                            id="analysisSpeaking"
-                            min="0"
-                            max="9"
-                            step="0.5"
-                            value="0"
-                            oninput="updateSkillAnalysis()"
-                        >
-
-                    </div>
-
-                    <div class="skill-bar">
-
-                        <div
-                            id="skillSpeakingBar"
-                            class="skill-bar-fill"
-                        ></div>
-
-                    </div>
-
-                </div>
-
-
-            </div>
-
-        </section>
-
-        <!-- FULL-LENGTH IELTS ACADEMIC READING TEST -->
-        <section class="card reading-card" id="readingPracticeCard">
-          <div class="reading-hero">
-            <div><p class="label">COMPUTER-DELIVERED TEST MODE</p><h2>IELTS ACADEMIC READING</h2>
-            <p class="reading-intro">A complete original practice paper: three substantial passages, 40 questions and one 60-minute clock. Work through the whole test in one continuous workspace.</p></div>
-            <div class="reading-clock-panel"><span>TIME REMAINING</span><strong id="readingTimer">60:00</strong><small id="readingTimerStatus">READY TO START</small></div>
-          </div>
-          <div class="reading-control-bar">
-            <div class="reading-test-stats"><span><b>3</b> PASSAGES</span><span><b>40</b> QUESTIONS</span><span><b>60</b> MINUTES</span><span><b id="readingAnswered">0/40</b> ANSWERED</span></div>
-            <div class="reading-control-actions"><button class="reading-start" id="readingStartBtn" onclick="startReadingTimer()">START TEST</button><button class="reading-reset" onclick="resetFullReadingTest()">RESET TEST</button></div>
-          </div>
-          <div class="reading-progress-track"><div id="readingProgressFill"></div></div>
-          <nav class="reading-passage-nav"><a href="#readingPassage1">PASSAGE 1 · Q1–13</a><a href="#readingPassage2">PASSAGE 2 · Q14–26</a><a href="#readingPassage3">PASSAGE 3 · Q27–40</a></nav>
-          <div id="readingTestSections" class="reading-test-sections"></div>
-          <div class="reading-submit-panel"><div><strong>READY TO FINISH?</strong><p>You may submit at any time. Unanswered questions will be marked incorrect.</p></div><button class="reading-submit" onclick="submitFullReadingTest(false)">SUBMIT FULL TEST</button></div>
-          <div id="readingResult" class="reading-result" aria-live="polite"></div>
-          <div class="reading-history"><div class="practice-history-heading"><div><p class="label">PERFORMANCE TRACKING</p><h3>READING TEST HISTORY</h3></div><span id="readingAttemptCount">0 ATTEMPTS</span></div><div id="readingAttemptList" class="reading-attempt-list"></div></div>
-          <p class="reading-disclaimer">Original IELTS-style practice material, not an official IELTS paper. The band score is an estimate for practice.</p>
-        </section>
-
-        <!-- WRITING & SPEAKING PRACTICE STUDIO -->
-        <section class="card practice-card">
-            <div class="section-title">
-                <div>
-                    <p class="label">PERSONAL PRACTICE JOURNAL</p>
-                    <h2>WRITING & SPEAKING STUDIO</h2>
-                </div>
-                <span id="practiceCount">0 SESSIONS</span>
-            </div>
-
-            <p class="practice-intro">Record each practice session, estimate your band score and keep notes on what to improve next time.</p>
-
-            <div class="practice-grid">
-                <section class="practice-panel">
-                    <div class="practice-panel-heading">
-                        <span class="practice-icon">W</span>
-                        <div><h3>Writing practice</h3><p>Track Task 1 and Task 2 essays</p></div>
-                    </div>
-                    <label for="writingType">TASK TYPE</label>
-                    <select id="writingType">
-                        <option value="Task 1 — Academic">Task 1 — Academic</option>
-                        <option value="Task 1 — General Training">Task 1 — General Training</option>
-                        <option value="Task 2 — Essay">Task 2 — Essay</option>
-                        <option value="Full Writing Test">Full Writing Test</option>
-                    </select>
-                    <label for="writingPrompt">QUESTION / TOPIC</label>
-                    <textarea id="writingPrompt" rows="3" placeholder="Paste or briefly describe the writing question..."></textarea>
-                    <div class="practice-field-row">
-                        <div><label for="writingBand">ESTIMATED BAND</label><input id="writingBand" type="number" min="0" max="9" step="0.5" placeholder="e.g. 6.0"></div>
-                        <div><label for="writingMinutes">TIME (MINUTES)</label><input id="writingMinutes" type="number" min="0" max="180" placeholder="e.g. 40"></div>
-                    </div>
-                    <label for="writingNotes">FEEDBACK / NEXT STEPS</label>
-                    <textarea id="writingNotes" rows="3" placeholder="What went well? What should you improve?"></textarea>
-                    <button class="practice-save" onclick="savePracticeSession('Writing')">SAVE WRITING SESSION</button>
-                </section>
-
-                <section class="practice-panel">
-                    <div class="practice-panel-heading">
-                        <span class="practice-icon speaking-icon">S</span>
-                        <div><h3>Speaking practice</h3><p>Track answers and mock tests</p></div>
-                    </div>
-                    <label for="speakingPart">PRACTICE TYPE</label>
-                    <select id="speakingPart">
-                        <option value="Part 1">Part 1 — Introduction & Interview</option>
-                        <option value="Part 2">Part 2 — Long Turn</option>
-                        <option value="Part 3">Part 3 — Discussion</option>
-                        <option value="Full Speaking Mock">Full Speaking Mock</option>
-                    </select>
-                    <label for="speakingPrompt">TOPIC / QUESTIONS</label>
-                    <textarea id="speakingPrompt" rows="3" placeholder="Add the topic or questions you practised..."></textarea>
-                    <div class="practice-field-row">
-                        <div><label for="speakingBand">ESTIMATED BAND</label><input id="speakingBand" type="number" min="0" max="9" step="0.5" placeholder="e.g. 6.5"></div>
-                        <div><label for="speakingMinutes">TIME (MINUTES)</label><input id="speakingMinutes" type="number" min="0" max="180" placeholder="e.g. 15"></div>
-                    </div>
-                    <label for="speakingNotes">FEEDBACK / NEXT STEPS</label>
-                    <textarea id="speakingNotes" rows="3" placeholder="Fluency, grammar, vocabulary, pronunciation..."></textarea>
-                    <button class="practice-save speaking-save" onclick="savePracticeSession('Speaking')">SAVE SPEAKING SESSION</button>
-                </section>
-            </div>
-
-            <div class="practice-history-heading">
-                <div><p class="label">YOUR RECORD</p><h3>RECENT PRACTICE SESSIONS</h3></div>
-                <select id="practiceFilter" onchange="renderPracticeSessions()">
-                    <option value="All">All sessions</option>
-                    <option value="Writing">Writing only</option>
-                    <option value="Speaking">Speaking only</option>
-                </select>
-            </div>
-            <div id="practiceSessionList" class="practice-session-list">
-                <p class="empty-practice">Your saved practice sessions will appear here.</p>
-            </div>
-        </section>
-
+            <div class="checklist-footer"><span id="checklistPercent">0% completed</span><span>Keep it realistic.</span></div>
+          </section>
+        </div>
+        <section class="panel quick-panel"><div class="panel-heading"><div><span class="eyebrow">QUICK ACCESS</span><h3>Continue your preparation</h3></div></div><div class="quick-links"><button onclick="showPage('ielts')"><span class="quick-icon blue">◈</span><span><b>IELTS analytics</b><small>Scores, trends and mistakes</small></span><i>→</i></button><button onclick="showPage('practice')"><span class="quick-icon green">✎</span><span><b>Practice studio</b><small>Save Writing and Speaking sessions</small></span><i>→</i></button><button onclick="showPage('reading')"><span class="quick-icon violet">▤</span><span><b>Reading library</b><small>40 original practice passages</small></span><i>→</i></button></div></section>
+      </section>
+
+      <section class="page" id="page-ielts">
+        <div class="page-intro"><div><span class="eyebrow">MEASURE WHAT MATTERS</span><h2>Your IELTS performance</h2><p>Record your current skill levels and compare them with previous test results.</p></div><div class="overall-badge"><span>CURRENT OVERALL</span><strong id="overallBand">—</strong></div></div>
+        <div class="panel score-panel"><div class="panel-heading"><div><span class="eyebrow">BAND SCORE TRACKER</span><h3>Current skill scores</h3></div><span class="soft-pill">0.0 – 9.0</span></div><div class="score-grid">
+          <label class="score-field"><span>Listening</span><input id="listeningScore" type="number" min="0" max="9" step="0.5" placeholder="0.0" oninput="calculateOverall()"></label>
+          <label class="score-field"><span>Reading</span><input id="readingScore" type="number" min="0" max="9" step="0.5" placeholder="0.0" oninput="calculateOverall()"></label>
+          <label class="score-field"><span>Writing</span><input id="writingScore" type="number" min="0" max="9" step="0.5" placeholder="0.0" oninput="calculateOverall()"></label>
+          <label class="score-field"><span>Speaking</span><input id="speakingScore" type="number" min="0" max="9" step="0.5" placeholder="0.0" oninput="calculateOverall()"></label>
+        </div><div class="score-footer"><span id="overallBandLarge">Enter all four scores to calculate your overall band.</span><button class="button button-primary" onclick="saveCurrentScores()">Save current scores</button></div></div>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">SKILL BREAKDOWN</span><h3>Current strengths</h3></div></div><div id="skillAnalysis" class="skill-analysis"><p class="empty-state">Enter all four skill scores to see your analysis.</p></div></section>
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">TARGET TRACKING</span><h3>Progress summary</h3></div></div><div class="summary-metrics"><div><span>Best overall</span><strong id="summaryBestScore">—</strong></div><div><span>Last recorded</span><strong id="summaryLastScore">—</strong></div><div><span>Target gap (7.0)</span><strong id="summaryToTarget">—</strong></div><div><span>Strongest skill</span><strong id="summaryStrongest">—</strong></div></div></section>
+        </div>
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR TEST RECORD</span><h3>Score history</h3></div><span id="historyCount" class="soft-pill">0 tests</span></div><div class="history-form">
+          <label class="score-field"><span>Listening</span><input id="historyListening" type="number" min="0" max="9" step="0.5" placeholder="—"></label>
+          <label class="score-field"><span>Reading</span><input id="historyReading" type="number" min="0" max="9" step="0.5" placeholder="—"></label>
+          <label class="score-field"><span>Writing</span><input id="historyWriting" type="number" min="0" max="9" step="0.5" placeholder="—"></label>
+          <label class="score-field"><span>Speaking</span><input id="historySpeaking" type="number" min="0" max="9" step="0.5" placeholder="—"></label>
+        </div><button class="button button-primary history-save" onclick="saveScoreHistory()">Save test result</button><div id="scoreHistoryList" class="history-list"></div></section>
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow">VISUAL PROGRESS</span><h3>Overall band trend</h3></div></div><div class="chart-wrap"><canvas id="scoreChart" height="210"></canvas></div></section>
+        <div class="analytics-grid">
+          <section class="panel"><div class="panel-heading"><div><span class="eyebrow">ERROR ANALYSIS</span><h3>Mistake notebook</h3></div><span id="mistakeCount" class="soft-pill">0 mistakes</span></div>
+            <label class="form-label">Skill<select id="mistakeSkill"><option>Listening</option><option>Reading</option><option>Writing</option><option>Speaking</option></select></label>
+            <label class="form-label">Your mistake<textarea id="mistakeText" rows="2" placeholder="What did you get wrong?"></textarea></label>
+            <label class="form-label">Correct version / explanation<textarea id="correctText" rows="2" placeholder="What is the correct answer and why?"></textarea></label>
+            <button class="button button-primary" onclick="addMistake()">Add mistake</button><div class="mistake-tools"><input id="mistakeSearch" placeholder="Search mistakes..." oninput="filterMistakes()"><select id="mistakeFilter" onchange="filterMistakes()"><option>All</option><option>Listening</option><option>Reading</option><option>Writing</option><option>Speaking</option></select></div><div id="mistakeList" class="mistake-list"></div>
+          </section>
+          <section class="panel backup-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR DATA</span><h3>Backup & restore</h3></div><span class="soft-pill">LOCAL</span></div><p>Your records are saved in this browser. Download a JSON backup before changing devices or clearing browser data.</p><button class="button button-primary" onclick="exportIELTSBackup()">Download backup</button><label class="button button-outline file-label" for="backupFile">Restore from backup</label><input id="backupFile" type="file" accept=".json,application/json" onchange="importIELTSBackup(this.files[0])"><small>This is a local backup, not automatic cloud synchronisation.</small></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-practice">
+        <div class="page-intro"><div><span class="eyebrow">BUILD BETTER HABITS</span><h2>Writing & Speaking studio</h2><p>Keep a record of your practice, feedback and next steps.</p></div><span class="soft-pill" id="practiceCount">0 sessions</span></div>
+        <div class="practice-grid">
+          <section class="panel practice-form"><div class="practice-heading"><span class="practice-icon writing">W</span><div><h3>Writing practice</h3><p>Track Task 1, Task 2 and full tests.</p></div></div>
+            <label class="form-label">Task type<select id="writingType"><option>Task 1 — Academic</option><option>Task 1 — General Training</option><option>Task 2 — Essay</option><option>Full Writing Test</option></select></label>
+            <label class="form-label">Question / topic<textarea id="writingPrompt" rows="3" placeholder="Add the question or topic..."></textarea></label>
+            <div class="form-row"><label class="form-label">Estimated band<input id="writingBand" type="number" min="0" max="9" step="0.5" placeholder="e.g. 6.0"></label><label class="form-label">Time (minutes)<input id="writingMinutes" type="number" min="0" max="180" placeholder="e.g. 40"></label></div>
+            <label class="form-label">Feedback / next steps<textarea id="writingNotes" rows="3" placeholder="What should you improve next time?"></textarea></label><button class="button button-primary" onclick="savePracticeSession('Writing')">Save writing session</button>
+          </section>
+          <section class="panel practice-form"><div class="practice-heading"><span class="practice-icon speaking">S</span><div><h3>Speaking practice</h3><p>Track Parts 1, 2, 3 and mock tests.</p></div></div>
+            <label class="form-label">Practice type<select id="speakingPart"><option>Part 1</option><option>Part 2</option><option>Part 3</option><option>Full Speaking Mock</option></select></label>
+            <label class="form-label">Topic / questions<textarea id="speakingPrompt" rows="3" placeholder="Add the topic or questions..."></textarea></label>
+            <div class="form-row"><label class="form-label">Estimated band<input id="speakingBand" type="number" min="0" max="9" step="0.5" placeholder="e.g. 6.5"></label><label class="form-label">Time (minutes)<input id="speakingMinutes" type="number" min="0" max="180" placeholder="e.g. 15"></label></div>
+            <label class="form-label">Feedback / next steps<textarea id="speakingNotes" rows="3" placeholder="Fluency, grammar, vocabulary, pronunciation..."></textarea></label><button class="button button-primary" onclick="savePracticeSession('Speaking')">Save speaking session</button>
+          </section>
+        </div>
+        <section class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR PRACTICE RECORD</span><h3>Recent sessions</h3></div><select id="practiceFilter" onchange="renderPracticeSessions()"><option>All</option><option>Writing</option><option>Speaking</option></select></div><div id="practiceSessionList" class="session-list"></div></section>
+      </section>
+
+      <section class="page" id="page-reading">
+        <div class="reading-intro-banner"><div><span class="eyebrow light">ACADEMIC READING PRACTICE</span><h2>40 original passages.<br>One stronger reader.</h2><p>Explore a growing set of original IELTS-style texts. Each passage includes comprehension questions, explanations and a saved result.</p></div><div class="reading-count"><strong>40</strong><span>PASSAGES</span><small>120 practice questions</small></div></div>
+        <div class="reading-overview"><div><span class="eyebrow">PASSAGE LIBRARY</span><h2>Choose your next passage</h2><p>Practise one passage at a time. The library tracks your completion and accuracy.</p></div><div class="reading-progress-card"><strong id="readingLibraryProgress">0 / 40</strong><span>COMPLETED</span><div class="progress-track"><div id="readingLibraryBar"></div></div></div></div>
+        <div class="library-tools"><label class="search-box"><span>⌕</span><input id="passageSearch" placeholder="Search titles or topics..." oninput="renderPassageLibrary()"></label><select id="passageCategory" onchange="renderPassageLibrary()"><option value="All">All topics</option><option>Science</option><option>Environment</option><option>Education</option><option>Society</option><option>History</option><option>Technology</option><option>Health</option><option>Business</option></select><select id="passageStatus" onchange="renderPassageLibrary()"><option value="All">All passages</option><option value="New">Not completed</option><option value="Completed">Completed</option></select></div>
+        <div id="passageGrid" class="passage-grid"></div>
+        <section class="panel reading-workspace" id="readingWorkspace"><div class="reading-workspace-top"><div><span class="eyebrow" id="activePassageMeta">PASSAGE PRACTICE</span><h2 id="activePassageTitle">Select a passage to begin</h2></div><button class="button button-quiet" onclick="closePassage()">Close passage ×</button></div><div id="activePassageContent" class="active-passage-content"><p class="empty-state">Choose any passage from the library above. Its text and questions will appear here.</p></div></section>
+        <section class="panel reading-history-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR READING RECORD</span><h3>Recent passage attempts</h3></div><span id="readingAttemptCount" class="soft-pill">0 attempts</span></div><div id="readingAttemptList" class="history-list"></div></section>
+        <p class="disclaimer">All 40 texts and questions are original IELTS-style practice material, not official IELTS test content. Scores are for practice and are not official band results.</p>
+      </section>
+
+      <footer class="app-footer"><span>IELTS COMMAND CENTER</span><span>Your progress is stored locally in this browser.</span></footer>
     </main>
-
-</div>
-
-
-<script src="app.js"></script>
-
+  </div>
+  <script src="app.js"></script>
 </body>
 </html>

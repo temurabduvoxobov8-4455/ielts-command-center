@@ -14,7 +14,7 @@
   };
   let auth=null,db=null,user=null,saveTimer=null,appCheckReady=false,appReady=false,applyingCloud=false;
   const keysForSync=()=>Object.keys(localStorage).filter(k=>
-    ["totalStudySeconds","studyDays","ielts_scores","ielts_score_history","ielts_mistakes","ielts_practice_sessions","ieltsReadingAttempts","practiceSessions"].includes(k)||k.startsWith("ielts_daily_checklist_"));
+    ["totalStudySeconds","studyDays","ielts_scores","ielts_score_history","ielts_mistakes","ielts_practice_sessions","ieltsReadingAttempts","practiceSessions","ielts_user_profile"].includes(k)||k.startsWith("ielts_daily_checklist_"));
   const snapshot=()=>{const data={};keysForSync().forEach(k=>{data[k]=localStorage.getItem(k);});return data;};
   const saveCloud=async()=>{
     if(!user||!db||applyingCloud)return;

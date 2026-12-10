@@ -169,3 +169,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .app-footer{color:#98a3b4;font-size:10px}
 @media(max-width:850px){.main-area{padding-left:25px;padding-right:25px}.welcome-banner{padding:29px}.stat-grid{gap:11px}}
 @media(max-width:580px){.main-area{padding:15px 12px}.welcome-banner{min-height:220px}.welcome-banner h2{font-size:24px}.stat-grid{gap:9px}.stat-card:hover,.panel:hover{transform:none}.quick-links{grid-template-columns:1fr}.topbar{align-items:flex-start}.topbar-right{max-width:65%}}
+
+
+/* Goals and weekly study tracker */
+.goals-panel{margin:17px 0;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%)}
+.goals-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:25px;align-items:center}
+.goal-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.goal-field{display:grid;gap:6px;color:#758198;font-size:10px;font-weight:800}
+.goal-field input{min-width:0;width:100%;border:1px solid #e5eaf3;border-radius:10px;background:#fcfdff;padding:10px;color:#273653;font-size:11px;outline:0}
+.goal-field input:focus{border-color:#9db3ff;box-shadow:0 0 0 3px rgba(65,105,225,.08)}
+.goal-fields>.button{grid-column:1/-1;justify-self:start}
+.weekly-progress{padding:17px 18px;border:1px solid #e8edf5;border-radius:15px;background:#fff}
+.weekly-progress-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.weekly-progress-top strong{display:block;font:800 24px Manrope;letter-spacing:-.6px;margin-top:4px}
+.weekly-progress .progress-track{height:9px}
+.weekly-progress .progress-track>div{background:linear-gradient(90deg,#3f66dc,#7e9af1)}
+.weekly-progress p{font-size:10px;color:#8995a8;margin:10px 0 13px}
+.weekly-days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.weekly-days span{height:28px;display:grid;place-items:center;border-radius:8px;background:#f1f4f9;color:#9aa4b4;font-size:10px;font-weight:800}
+.weekly-days span.active{background:#e8f7f1;color:#18835f}
+.weekly-days span.today{outline:2px solid #d5dfff;outline-offset:1px}
+@media(max-width:1050px){.goals-layout{grid-template-columns:1fr}.goal-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:580px){.goal-fields{grid-template-columns:1fr 1fr}.goal-fields>.button{grid-column:1/-1}.weekly-progress{padding:14px}.weekly-progress-top strong{font-size:21px}}

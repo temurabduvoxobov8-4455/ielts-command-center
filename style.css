@@ -3330,3 +3330,50 @@ footer { color:#65728a; border-top:1px solid var(--line); padding-top:18px; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+/* =========================================
+   FLEXIBLE IELTS PRACTICE STUDIO
+========================================= */
+.practice-card { grid-column:1 / -1; }
+.practice-intro { color:#93a0b5; font-size:12px; line-height:1.7; margin:-5px 0 20px; }
+.practice-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.practice-panel { min-width:0; padding:20px; border:1px solid var(--line); border-radius:16px; background:rgba(7,12,22,.42); display:flex; flex-direction:column; gap:9px; }
+.practice-panel-heading { display:flex; align-items:center; gap:12px; margin-bottom:9px; }
+.practice-panel-heading h3,.practice-history-heading h3 { color:#edf2ff; font-size:14px; margin:0; }
+.practice-panel-heading p { color:#8794aa; font-size:10px; margin:5px 0 0; }
+.practice-icon { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; color:#dce6ff; font-weight:800; background:rgba(98,139,255,.17); border:1px solid rgba(124,156,255,.22); }
+.speaking-icon { background:rgba(85,214,190,.1); border-color:rgba(85,214,190,.2); color:#8be5d2; }
+.practice-panel label { color:#8d9ab0; font-size:9px; letter-spacing:.13em; margin-top:5px; }
+.practice-panel select,.practice-panel input,.practice-panel textarea { width:100%; min-width:0; padding:11px 12px; font:inherit; font-size:12px; }
+.practice-panel textarea { resize:vertical; line-height:1.55; }
+.practice-field-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.practice-field-row > div { min-width:0; display:flex; flex-direction:column; gap:8px; }
+.practice-save { min-height:43px; margin-top:7px; border:0; border-radius:11px; color:#fff; background:linear-gradient(110deg,#668cff,#9277ed); font-size:10px; font-weight:750; letter-spacing:.1em; box-shadow:0 7px 20px rgba(105,132,255,.18); }
+.speaking-save { background:linear-gradient(110deg,#209d91,#4abfa9); box-shadow:0 7px 20px rgba(55,190,166,.14); }
+.practice-history-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:25px 0 13px; }
+.practice-history-heading .label { margin:0 0 5px; }
+.practice-history-heading select { min-width:145px; padding:10px 12px; font-size:11px; }
+.practice-session-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; }
+.practice-entry { min-width:0; padding:15px; border:1px solid var(--line); border-radius:14px; background:rgba(7,12,22,.42); }
+.practice-entry-top,.practice-entry-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.practice-tag { padding:5px 8px; border-radius:7px; color:#b9caff; background:rgba(98,139,255,.13); font-size:9px; font-weight:800; letter-spacing:.08em; }
+.practice-tag.speaking { color:#8be5d2; background:rgba(85,214,190,.1); }
+.practice-entry-date { color:#7f8ba1; font-size:10px; }
+.practice-entry-title { margin-top:12px; color:#e7edff; font-size:12px; font-weight:750; }
+.practice-entry-prompt,.practice-entry-notes { color:#a3aec1; font-size:11px; line-height:1.6; overflow-wrap:anywhere; white-space:pre-wrap; }
+.practice-entry-notes { padding-top:9px; border-top:1px solid var(--line); }
+.practice-entry-notes strong { color:#d5def1; }
+.practice-entry-bottom { margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+.practice-entry-bottom strong { color:#b9caff; font-size:12px; }
+.practice-entry-bottom span { color:#7f8ba1; font-size:10px; margin-left:auto; }
+.practice-entry-bottom button { border:0; background:transparent; color:#d58b95; font-size:9px; letter-spacing:.08em; }
+.empty-practice { grid-column:1 / -1; padding:18px; text-align:center; color:#7f8ba1; border:1px dashed rgba(148,163,184,.2); border-radius:12px; font-size:11px; }
+@media (max-width:760px) {
+  .practice-grid,.practice-session-list { grid-template-columns:1fr; }
+}
+@media (max-width:480px) {
+  .practice-panel { padding:15px; }
+  .practice-history-heading { align-items:flex-start; flex-direction:column; }
+  .practice-history-heading select { width:100%; }
+}

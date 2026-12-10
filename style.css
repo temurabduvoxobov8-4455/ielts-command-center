@@ -191,3 +191,55 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .weekly-days span.today{outline:2px solid #d5dfff;outline-offset:1px}
 @media(max-width:1050px){.goals-layout{grid-template-columns:1fr}.goal-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:580px){.goal-fields{grid-template-columns:1fr 1fr}.goal-fields>.button{grid-column:1/-1}.weekly-progress{padding:14px}.weekly-progress-top strong{font-size:21px}}
+
+
+/* Motion system · subtle, lightweight interactions */
+@keyframes pageEnter{0%{opacity:0;transform:translate3d(0,14px,0);filter:blur(3px)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+@keyframes bannerDrift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-12px,9px,0) scale(1.06)}}
+@keyframes orbitSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes orbitSpinReverse{from{transform:rotate(0deg)}to{transform:rotate(-360deg)}}
+@keyframes corePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.10);transform:scale(1)}50%{box-shadow:0 0 0 13px rgba(255,255,255,0);transform:scale(1.035)}}
+@keyframes tagFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(1deg)}}
+@keyframes cardReveal{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes softGlow{0%,100%{opacity:.45}50%{opacity:.9}}
+@keyframes progressShine{0%{background-position:180% 0}100%{background-position:-80% 0}}
+.page.active{animation:pageEnter .48s cubic-bezier(.2,.75,.25,1) both}
+.welcome-banner,.reading-intro-banner{isolation:isolate}
+.welcome-banner:before{content:"";position:absolute;z-index:-1;width:300px;height:300px;right:7%;top:-190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.24),rgba(255,255,255,0) 68%);animation:bannerDrift 9s ease-in-out infinite}
+.welcome-banner:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:29%;bottom:-155px;border-radius:50%;border:1px solid rgba(255,255,255,.15);box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025);animation:bannerDrift 12s ease-in-out infinite reverse}
+.orbit-one{animation:orbitSpin 24s linear infinite}
+.orbit-two{animation:orbitSpinReverse 19s linear infinite}
+.banner-core{animation:corePulse 5s ease-in-out infinite}
+.float-tag{will-change:transform}
+.tag-one{animation:tagFloat 4.2s ease-in-out infinite}
+.tag-two{animation:tagFloat 5s ease-in-out infinite -1.8s}
+.brand-mark{animation:softGlow 5s ease-in-out infinite}
+.stat-card{animation:cardReveal .55s both}
+.stat-card:nth-child(2){animation-delay:.07s}
+.stat-card:nth-child(3){animation-delay:.14s}
+.stat-card:nth-child(4){animation-delay:.21s}
+.panel{animation:cardReveal .55s both}
+.dashboard-grid .panel:nth-child(2){animation-delay:.08s}
+.progress-track>div{background-size:200% 100%;animation:progressShine 4s linear infinite}
+.nav-button,.passage-card,.quick-links button,.button,.icon-button{transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s,border-color .24s,background-color .24s,color .24s}
+.nav-button:hover{transform:translateX(3px)}
+.button:hover,.icon-button:hover{transform:translateY(-2px)}
+.button:active,.icon-button:active,.quick-links button:active{transform:scale(.98)}
+.passage-card:hover{transform:translateY(-4px) scale(1.012)}
+.stat-card:hover{transform:translateY(-5px)}
+.timer-face strong{transition:color .3s,text-shadow .3s}
+.timer-panel:hover .timer-face strong{text-shadow:0 5px 24px rgba(63,102,220,.14)}
+.weekly-days span{transition:transform .22s,background .22s,color .22s}
+.weekly-days span.active{animation:cardReveal .35s both}
+.goals-panel .progress-track>div{position:relative;overflow:hidden}
+.goals-panel .progress-track>div:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:progressSweep 3.5s ease-in-out infinite}
+@keyframes progressSweep{60%,100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .page.active{filter:none}
+}
+@media(max-width:580px){
+ .welcome-banner:before{right:-15%;top:-210px}
+ .welcome-banner:after{right:12%}
+ .passage-card:hover,.stat-card:hover{transform:none}
+}

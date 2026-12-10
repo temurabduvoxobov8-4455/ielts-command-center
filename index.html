@@ -173,6 +173,24 @@
 
 
         <!-- IELTS SCORE TRACKER -->
+        <!-- PERSONAL DATA BACKUP -->
+        <section class="card backup-card">
+            <div class="section-title">
+                <div>
+                    <p class="label">YOUR DATA, UNDER YOUR CONTROL</p>
+                    <h2>BACKUP & RESTORE</h2>
+                </div>
+                <span>LOCAL BACKUP</span>
+            </div>
+            <p class="backup-description">Download a copy of your study time, scores, mistakes, daily checklist and Writing & Speaking journal. You can restore it on this browser later.</p>
+            <div class="backup-actions">
+                <button class="backup-export" onclick="exportIELTSBackup()">DOWNLOAD BACKUP</button>
+                <label class="backup-import" for="backupFile">RESTORE FROM FILE</label>
+                <input id="backupFile" type="file" accept=".json,application/json" onchange="importIELTSBackup(this.files[0])">
+            </div>
+            <p class="backup-note">This creates a file on your device; it is not automatic cloud sync. Keep the file somewhere safe.</p>
+        </section>
+
         <section class="card score-card">
 
             <div class="section-title">

@@ -301,3 +301,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .banner-art .orbit{z-index:1;pointer-events:none}
 @media(max-width:760px){.banner-art{min-height:220px;margin-top:10px}.hero-illustration{width:min(100%,340px);max-height:250px}}
 @media(prefers-reduced-motion:reduce){.hero-illustration{animation:none}}
+
+
+/* Hero image visibility/layout correction */
+.welcome-banner{display:flex;align-items:center;justify-content:space-between;gap:24px;overflow:hidden}
+.welcome-banner>div:first-child{position:relative;z-index:2;flex:1;min-width:0}
+.banner-art{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;flex:0 0 min(42%,390px);width:min(42%,390px);height:280px;min-height:0;margin:0;overflow:visible;isolation:auto}
+.hero-illustration{position:relative;z-index:2;display:block;width:100%;max-width:390px;height:auto;max-height:280px;object-fit:contain;opacity:1;filter:drop-shadow(0 14px 26px rgba(12,28,75,.24));animation:heroFloat 7s ease-in-out infinite}
+@media(max-width:760px){.welcome-banner{gap:8px}.banner-art{flex-basis:38%;width:38%;height:210px}.hero-illustration{max-height:210px}}
+@media(max-width:560px){.welcome-banner{display:block}.banner-art{width:100%;height:190px;margin:8px auto 0}.hero-illustration{width:min(100%,290px);max-height:190px}}
+@media(prefers-reduced-motion:reduce){.hero-illustration{animation:none}}

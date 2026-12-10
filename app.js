@@ -2104,6 +2104,7 @@ function exportIELTSBackup() {
     };
 
     const allowedKeys = [
+        "ieltsReadingAttempts",
         "totalStudySeconds",
         "ielts_scores",
         "studyDays",
@@ -2153,6 +2154,7 @@ function importIELTSBackup(file) {
             }
 
             const allowedKeys = new Set([
+                "ieltsReadingAttempts",
                 "totalStudySeconds",
                 "ielts_scores",
                 "studyDays",
@@ -2304,13 +2306,13 @@ function showPage(page) {
 
     if (page === "dashboard") {
         buttons[0]?.classList.add("active");
-        [".mistake-card", ".history-card", ".chart-card", ".skill-card", ".practice-card"].forEach(selector => {
+        [".mistake-card", ".history-card", ".chart-card", ".skill-card", ".practice-card", ".reading-card"].forEach(selector => {
             const card = document.querySelector(selector);
             if (card) card.style.display = "none";
         });
     } else if (page === "ielts") {
         buttons[1]?.classList.add("active");
-        [".timer-card", ".stats-card", ".practice-card"].forEach(selector => {
+        [".timer-card", ".stats-card", ".practice-card", ".reading-card"].forEach(selector => {
             document.querySelectorAll(selector).forEach(card => { card.style.display = "none"; });
         });
     } else if (page === "practice") {
@@ -2319,9 +2321,179 @@ function showPage(page) {
         const practiceCard = document.querySelector(".practice-card");
         if (practiceCard) practiceCard.style.display = "block";
         renderPracticeSessions();
+    } else if (page === "reading") {
+        buttons[3]?.classList.add("active");
+        cards.forEach(card => { card.style.display = "none"; });
+        const readingCard = document.querySelector(".reading-card");
+        if (readingCard) readingCard.style.display = "block";
+        renderReadingAttempts();
     }
 }
 
 setTimeout(function () {
+    initReadingPractice();
     showPage("dashboard");
 }, 1000);
+
+
+// =========================================
+// ORIGINAL IELTS ACADEMIC READING PRACTICE
+// =========================================
+const readingPassages = [
+  {
+    id:"urban-gardens",
+    title:"The changing role of urban gardens",
+    level:"BAND 5.5–6.5",
+    text:`As cities expand, green spaces are increasingly recognised as more than attractive features. Community gardens, once regarded mainly as places for growing vegetables, are now being used to address several urban challenges. They can provide fresh food, create opportunities for social contact and offer small areas of natural habitat within densely built environments.
+
+The history of organised community gardening differs from city to city. In some places, residents began cultivating unused land during periods of economic difficulty. In others, local authorities introduced garden projects to improve neglected neighbourhoods. Although the original motivations varied, many projects developed similar features: shared tools, agreed rules and regular meetings where decisions could be made collectively.
+
+Researchers have examined whether these gardens improve relationships between neighbours. Interviews often suggest that working together gives people a practical reason to meet those living nearby. However, the strength of this effect depends on how a garden is managed. If access is limited to a small group, the wider neighbourhood may see little benefit. Projects that provide open events or educational activities tend to attract a broader range of participants.
+
+Urban gardens can also support biodiversity, although their ecological value should not be exaggerated. A collection of small plots cannot replace a large natural habitat. Nevertheless, flowering plants may provide food for insects, while varied vegetation can create shelter for birds. The benefits are influenced by plant choice, maintenance practices and the amount of surrounding green space.
+
+Despite their advantages, community gardens face practical difficulties. Land may be needed for housing or transport projects, and temporary permission can make long-term planning difficult. Water access, soil quality and the cost of basic equipment can also become obstacles. Some successful schemes respond by partnering with schools, charities or local businesses, but such partnerships require clear responsibilities.
+
+The future of urban gardening is therefore unlikely to depend on enthusiasm alone. Stable access to land, inclusive management and realistic environmental goals are all important. When these conditions are present, even a modest garden can contribute to a healthier and more connected city.`,
+    questions:[
+      {q:"Community gardens are now valued only for producing vegetables.",type:"tfng",a:"FALSE",why:"The passage lists food, social contact and habitat as additional roles."},
+      {q:"The reasons for establishing community gardens were identical in every city.",type:"tfng",a:"FALSE",why:"The passage says motivations varied between places."},
+      {q:"Open events can help community gardens involve more local residents.",type:"tfng",a:"TRUE",why:"The third paragraph says open events and educational activities tend to attract a broader range."},
+      {q:"Small urban gardens can fully replace large natural habitats.",type:"tfng",a:"FALSE",why:"The passage explicitly says they cannot replace a large natural habitat."},
+      {q:"What can make long-term planning difficult?",type:"mcq",options:["A lack of visitors","Temporary permission to use the land","Too many flowering plants","The absence of public meetings"],a:"B",why:"Temporary permission creates uncertainty about continued access to the land."},
+      {q:"Which factor influences the ecological benefits of a garden?",type:"mcq",options:["The age of nearby buildings","The number of city residents","Plant choice and maintenance","The price of vegetables"],a:"C",why:"The passage identifies plant choice, maintenance and surrounding green space."},
+      {q:"Some projects cooperate with schools and businesses mainly to address practical challenges.",type:"tfng",a:"TRUE",why:"Partnerships are mentioned as one response to practical obstacles."},
+      {q:"The writer believes enthusiasm alone guarantees the future success of urban gardens.",type:"tfng",a:"FALSE",why:"The final paragraph says stable land access, inclusive management and realistic goals are also important."}
+    ]
+  },
+  {
+    id:"library-futures",
+    title:"Libraries in the digital age",
+    level:"BAND 6.0–7.0",
+    text:`The arrival of digital media led some commentators to predict that public libraries would become unnecessary. If books, newspapers and reference materials could be accessed online, they argued, there would be little reason to maintain buildings devoted to information. Yet many libraries have responded to technological change by broadening their services rather than abandoning their traditional purpose.
+
+One important development has been the creation of spaces for learning and collaboration. Modern libraries may provide quiet study areas, group rooms, computer access and workshops. These facilities are particularly useful to people who do not have reliable internet connections or suitable places to work at home. In this sense, the library functions not simply as a collection of materials but as shared educational infrastructure.
+
+Digital collections have changed how readers discover information. Search systems can locate a specific title quickly, while electronic lending allows users to borrow materials without visiting a branch. However, digital access is not automatically equal. Some users lack the necessary devices or confidence to navigate online services. Libraries that offer basic technology guidance can reduce this barrier, although staff training and equipment require funding.
+
+The role of librarians has also evolved. Their work increasingly includes helping visitors assess the reliability of online information. This is significant because search results do not always distinguish carefully between evidence-based research, commercial promotion and unsupported claims. Librarians can teach practical methods such as checking an author's expertise, identifying the publication date and comparing information across independent sources.
+
+There are limits to what libraries can achieve. Budgets are often restricted, and decisions about which services to prioritise can be controversial. A library serving a university district may face different demands from one in a rural community. As a result, copying a successful programme from another location does not always produce the same outcome.
+
+Rather than competing directly with the internet, the most adaptable libraries combine physical and digital resources. Their continuing value lies partly in access to information, but also in guidance, public space and opportunities for learning. The challenge is to make these services relevant to local needs while ensuring that technological change does not exclude the people who could benefit most.`,
+    questions:[
+      {q:"Some commentators expected public libraries to lose their purpose because information was moving online.",type:"tfng",a:"TRUE",why:"The opening paragraph describes this prediction."},
+      {q:"All modern libraries have stopped lending printed books.",type:"tfng",a:"NOT GIVEN",why:"The passage discusses digital collections but does not say printed lending has stopped everywhere."},
+      {q:"Library study spaces can help people who lack a suitable place to work at home.",type:"tfng",a:"TRUE",why:"This is stated in the second paragraph."},
+      {q:"Digital access is equally easy for every member of the public.",type:"tfng",a:"FALSE",why:"The passage identifies people without devices or digital confidence."},
+      {q:"What skill can librarians help visitors develop?",type:"mcq",options:["Designing computer hardware","Assessing the reliability of online information","Writing software applications","Repairing electronic devices"],a:"B",why:"The fourth paragraph focuses on evaluating online information."},
+      {q:"Why might a programme successful in one library fail elsewhere?",type:"mcq",options:["Local communities have different needs","Libraries cannot use digital resources","Visitors always prefer printed books","Staff are not allowed to cooperate"],a:"A",why:"The passage explains that libraries serve communities with different demands."},
+      {q:"The passage states that rural libraries always receive smaller budgets than university libraries.",type:"tfng",a:"NOT GIVEN",why:"Different demands are mentioned, but no budget comparison is provided."},
+      {q:"The writer supports combining physical and digital library services.",type:"tfng",a:"TRUE",why:"The final paragraph describes this combination as the approach of adaptable libraries."}
+    ]
+  },
+  {
+    id:"sleep-learning",
+    title:"Sleep, memory and learning",
+    level:"BAND 6.5–7.5",
+    text:`Learning is often associated with the hours spent reading, listening or practising a skill. However, research into memory suggests that what happens after a learning session can be important too. Sleep appears to support the process through which newly acquired information becomes more stable and easier to retrieve.
+
+When people first encounter unfamiliar material, the memory of it may be fragile. Later, the brain reorganises aspects of this information. Scientists use the term consolidation to describe processes that help memories become more durable. Different stages of sleep are associated with different patterns of brain activity, and these patterns may contribute to the consolidation of particular kinds of memory.
+
+This does not mean that sleeping can replace deliberate practice. A student who has not studied a topic is unlikely to learn it simply by going to bed. Instead, sleep may help the brain process information that was encountered while awake. The quality of initial learning therefore remains important: focused attention and meaningful practice provide material for later consolidation.
+
+The relationship between sleep and learning is not identical for everyone or every task. Remembering a route, learning vocabulary and developing a physical skill involve partly different systems. Researchers also face methodological challenges. For example, people who sleep longer may differ from those who sleep less in other ways, making it difficult to identify sleep as the only cause of improved performance. Controlled experiments can help, but they cannot answer every question about everyday learning.
+
+Practical advice should consequently avoid exaggerated claims. Maintaining a regular sleep schedule and allowing enough time for rest may support general wellbeing and learning, but there is no single number that guarantees the same result for every individual. Age, daily routines and personal circumstances all matter.
+
+For students, the central lesson is not to choose between studying and sleeping. Effective learning requires both the acquisition of information and conditions that allow the brain to work with it afterwards. A balanced routine is more realistic than relying on last-minute study or expecting rest to compensate for a lack of preparation.`,
+    questions:[
+      {q:"The passage suggests that learning may continue to be supported after a study session has ended.",type:"tfng",a:"TRUE",why:"The opening paragraph explains that sleep can support memory after learning."},
+      {q:"Consolidation refers to processes that help memories become more durable.",type:"tfng",a:"TRUE",why:"This is the definition provided in paragraph two."},
+      {q:"Sleeping can teach a person material they have never studied.",type:"tfng",a:"FALSE",why:"The passage says a person is unlikely to learn an unstudied topic simply by sleeping."},
+      {q:"All types of memory are affected by sleep in exactly the same way.",type:"tfng",a:"FALSE",why:"The passage says different tasks involve partly different systems."},
+      {q:"What makes it difficult to study the relationship between sleep and performance?",type:"mcq",options:["Memory cannot be measured","People may differ in other ways besides sleep","All experiments produce identical results","Students refuse to take part"],a:"B",why:"Other differences between people can make it hard to identify sleep as the only cause."},
+      {q:"Which statement best reflects the writer's advice?",type:"mcq",options:["Stop practising and focus on sleep","Study only immediately before an exam","Combine effective study with a balanced rest routine","Use one fixed sleep duration for everyone"],a:"C",why:"The conclusion recommends both learning and adequate conditions for rest."},
+      {q:"The passage identifies one exact number of sleep hours that guarantees better learning for all people.",type:"tfng",a:"FALSE",why:"It says there is no single number that guarantees the same result for everyone."},
+      {q:"Controlled experiments have answered every question about everyday learning.",type:"tfng",a:"FALSE",why:"The passage says controlled experiments cannot answer every question."}
+    ]
+  }
+];
+
+function getReadingAttempts() {
+    try {
+        const value = JSON.parse(localStorage.getItem("ieltsReadingAttempts") || "[]");
+        return Array.isArray(value) ? value : [];
+    } catch (error) { return []; }
+}
+
+function loadReadingPassage(id) {
+    const passage = readingPassages.find(item => item.id === id) || readingPassages[0];
+    document.getElementById("readingPassageSelect").value = passage.id;
+    document.getElementById("readingPassageTitle").textContent = passage.title;
+    document.getElementById("readingPassageText").textContent = passage.text;
+    document.getElementById("readingLevel").textContent = passage.level;
+    document.getElementById("readingQuestionList").innerHTML = passage.questions.map((item,index) => {
+        const options = item.type === "tfng"
+            ? ["TRUE","FALSE","NOT GIVEN"].map(value => ({value,label:value}))
+            : item.options.map((value,i) => ({value:["A","B","C","D"][i],label:["A","B","C","D"][i]+". "+value}));
+        return `<div class="reading-question"><p><strong>${index+1}.</strong> ${escapeHTML(item.q)}</p><div class="reading-options">${options.map(option => `<label class="reading-option"><input type="radio" name="readingQ${index}" value="${option.value}" onchange="updateReadingAnswered()"> <span>${escapeHTML(option.label)}</span></label>`).join("")}</div></div>`;
+    }).join("");
+    document.getElementById("readingResult").className = "reading-result";
+    document.getElementById("readingResult").innerHTML = "";
+    updateReadingAnswered();
+}
+
+function updateReadingAnswered() {
+    const total = readingPassages.find(item => item.id === document.getElementById("readingPassageSelect").value)?.questions.length || 8;
+    const answered = document.querySelectorAll("#readingQuestionList input:checked").length;
+    document.getElementById("readingAnswered").textContent = answered + " / " + total + " answered";
+}
+
+function submitReadingAnswers() {
+    const id = document.getElementById("readingPassageSelect").value;
+    const passage = readingPassages.find(item => item.id === id);
+    if (!passage) return;
+    const answers = passage.questions.map((item,index) => document.querySelector(`input[name="readingQ${index}"]:checked`)?.value || "");
+    if (answers.some(answer => !answer)) {
+        alert("Please answer all 8 questions before submitting.");
+        return;
+    }
+    const correct = passage.questions.filter((item,index) => answers[index] === item.a).length;
+    const attempt = { id:Date.now().toString(36), passageId:id, title:passage.title, score:correct, total:passage.questions.length, date:getTodayDate() };
+    const attempts = getReadingAttempts();
+    attempts.unshift(attempt);
+    localStorage.setItem("ieltsReadingAttempts", JSON.stringify(attempts.slice(0,100)));
+    const explanations = passage.questions.map((item,index) => {
+        const isCorrect = answers[index] === item.a;
+        return `<div class="reading-explanation"><strong>${index+1}. ${isCorrect ? "Correct" : "Incorrect"} — Answer: ${escapeHTML(item.a)}</strong><br>${escapeHTML(item.why)}</div>`;
+    }).join("");
+    const result = document.getElementById("readingResult");
+    result.className = "reading-result visible";
+    result.innerHTML = `<h4>${correct} / ${passage.questions.length} correct</h4><p>${Math.round(correct/passage.questions.length*100)}% accuracy. Review the explanations below and note any unfamiliar paraphrases.</p>${explanations}`;
+    renderReadingAttempts();
+}
+
+function resetReadingAnswers() {
+    document.querySelectorAll("#readingQuestionList input").forEach(input => { input.checked = false; });
+    document.getElementById("readingResult").className = "reading-result";
+    document.getElementById("readingResult").innerHTML = "";
+    updateReadingAnswered();
+}
+
+function renderReadingAttempts() {
+    const attempts = getReadingAttempts();
+    const count = document.getElementById("readingAttemptCount");
+    const list = document.getElementById("readingAttemptList");
+    if (!list) return;
+    count.textContent = attempts.length + (attempts.length === 1 ? " ATTEMPT" : " ATTEMPTS");
+    list.innerHTML = attempts.length ? attempts.slice(0,9).map(item => `<article class="reading-attempt"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.date)} · ${item.score}/${item.total} correct (${Math.round(item.score/item.total*100)}%)</span></article>`).join("") : '<p class="reading-empty">Your completed reading sets will appear here.</p>';
+}
+
+function initReadingPractice() {
+    const select = document.getElementById("readingPassageSelect");
+    if (!select) return;
+    select.innerHTML = readingPassages.map(item => `<option value="${item.id}">${escapeHTML(item.title)}</option>`).join("");
+    loadReadingPassage(readingPassages[0].id);
+    renderReadingAttempts();
+}

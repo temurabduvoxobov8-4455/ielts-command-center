@@ -797,6 +797,78 @@
 
         </section>
 
+        <!-- WRITING & SPEAKING PRACTICE STUDIO -->
+        <section class="card practice-card">
+            <div class="section-title">
+                <div>
+                    <p class="label">PERSONAL PRACTICE JOURNAL</p>
+                    <h2>WRITING & SPEAKING STUDIO</h2>
+                </div>
+                <span id="practiceCount">0 SESSIONS</span>
+            </div>
+
+            <p class="practice-intro">Record each practice session, estimate your band score and keep notes on what to improve next time.</p>
+
+            <div class="practice-grid">
+                <section class="practice-panel">
+                    <div class="practice-panel-heading">
+                        <span class="practice-icon">W</span>
+                        <div><h3>Writing practice</h3><p>Track Task 1 and Task 2 essays</p></div>
+                    </div>
+                    <label for="writingType">TASK TYPE</label>
+                    <select id="writingType">
+                        <option value="Task 1 — Academic">Task 1 — Academic</option>
+                        <option value="Task 1 — General Training">Task 1 — General Training</option>
+                        <option value="Task 2 — Essay">Task 2 — Essay</option>
+                        <option value="Full Writing Test">Full Writing Test</option>
+                    </select>
+                    <label for="writingPrompt">QUESTION / TOPIC</label>
+                    <textarea id="writingPrompt" rows="3" placeholder="Paste or briefly describe the writing question..."></textarea>
+                    <div class="practice-field-row">
+                        <div><label for="writingBand">ESTIMATED BAND</label><input id="writingBand" type="number" min="0" max="9" step="0.5" placeholder="e.g. 6.0"></div>
+                        <div><label for="writingMinutes">TIME (MINUTES)</label><input id="writingMinutes" type="number" min="0" max="180" placeholder="e.g. 40"></div>
+                    </div>
+                    <label for="writingNotes">FEEDBACK / NEXT STEPS</label>
+                    <textarea id="writingNotes" rows="3" placeholder="What went well? What should you improve?"></textarea>
+                    <button class="practice-save" onclick="savePracticeSession('Writing')">SAVE WRITING SESSION</button>
+                </section>
+
+                <section class="practice-panel">
+                    <div class="practice-panel-heading">
+                        <span class="practice-icon speaking-icon">S</span>
+                        <div><h3>Speaking practice</h3><p>Track answers and mock tests</p></div>
+                    </div>
+                    <label for="speakingPart">PRACTICE TYPE</label>
+                    <select id="speakingPart">
+                        <option value="Part 1">Part 1 — Introduction & Interview</option>
+                        <option value="Part 2">Part 2 — Long Turn</option>
+                        <option value="Part 3">Part 3 — Discussion</option>
+                        <option value="Full Speaking Mock">Full Speaking Mock</option>
+                    </select>
+                    <label for="speakingPrompt">TOPIC / QUESTIONS</label>
+                    <textarea id="speakingPrompt" rows="3" placeholder="Add the topic or questions you practised..."></textarea>
+                    <div class="practice-field-row">
+                        <div><label for="speakingBand">ESTIMATED BAND</label><input id="speakingBand" type="number" min="0" max="9" step="0.5" placeholder="e.g. 6.5"></div>
+                        <div><label for="speakingMinutes">TIME (MINUTES)</label><input id="speakingMinutes" type="number" min="0" max="180" placeholder="e.g. 15"></div>
+                    </div>
+                    <label for="speakingNotes">FEEDBACK / NEXT STEPS</label>
+                    <textarea id="speakingNotes" rows="3" placeholder="Fluency, grammar, vocabulary, pronunciation..."></textarea>
+                    <button class="practice-save speaking-save" onclick="savePracticeSession('Speaking')">SAVE SPEAKING SESSION</button>
+                </section>
+            </div>
+
+            <div class="practice-history-heading">
+                <div><p class="label">YOUR RECORD</p><h3>RECENT PRACTICE SESSIONS</h3></div>
+                <select id="practiceFilter" onchange="renderPracticeSessions()">
+                    <option value="All">All sessions</option>
+                    <option value="Writing">Writing only</option>
+                    <option value="Speaking">Speaking only</option>
+                </select>
+            </div>
+            <div id="practiceSessionList" class="practice-session-list">
+                <p class="empty-practice">Your saved practice sessions will appear here.</p>
+            </div>
+        </section>
 
     </main>
 

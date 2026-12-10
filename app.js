@@ -2074,7 +2074,7 @@ setTimeout(function () {
     welcome.innerHTML = `
         <div>
             <p class="welcome-label">PERSONAL DASHBOARD</p>
-            <h2>GOOD EVENING, ${name.toUpperCase()} ??</h2>
+            <h2>${greeting}, ${escapeHTML(name.toUpperCase())}</h2>
             <p class="welcome-text">
                 Stay focused. Your IELTS goal is getting closer every day.
             </p>
@@ -2131,7 +2131,7 @@ function exportIELTSBackup() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function importIELTSBackup(file) {

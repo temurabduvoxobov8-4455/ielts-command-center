@@ -112,3 +112,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .auth-google-button{width:100%;padding:13px}
 .auth-dialog>small{display:block;color:#9aa4b4;font-size:10px;line-height:1.6;margin-top:13px}
 @media(max-width:580px){.cloud-sync-status{display:none}.cloud-auth-button{padding:8px 9px;font-size:9px}.auth-dialog{padding:29px 22px}.topbar-right{gap:7px}}
+
+
+/* Profile onboarding and refined workspace details */
+.profile-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #e5eaf4;background:#fff;border-radius:30px;color:#53627d;font-size:10px;font-weight:800;white-space:nowrap}
+.profile-chip:before{content:"";width:7px;height:7px;border-radius:50%;background:#4169e1;box-shadow:0 0 0 3px #edf2ff}
+.profile-edit-button{border:1px solid #e5eaf4;background:#fff;color:#66748c;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:700;white-space:nowrap}
+.profile-edit-button:hover{border-color:#b8c8f5;color:#3155c7;background:#f8faff}
+.profile-overlay{position:fixed;inset:0;z-index:60;background:rgba(13,24,48,.58);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px}
+.profile-overlay.open{display:flex;animation:appear .2s ease}
+.profile-dialog{width:min(100%,440px);background:#fff;border:1px solid #e8edf5;border-radius:25px;padding:34px;box-shadow:0 28px 90px rgba(13,24,48,.25);text-align:center}
+.profile-dialog h2{font:800 26px/1.2 Manrope;letter-spacing:-.8px;margin:10px 0}
+.profile-dialog>p{font-size:12px;line-height:1.7;color:#7b879b;margin:9px auto 22px;max-width:340px}
+.profile-field{display:grid;gap:7px;text-align:left;color:#64728a;font-size:11px;font-weight:800;margin:13px 0}
+.profile-field input{width:100%;border:1px solid #e3e9f2;background:#fbfcff;border-radius:11px;padding:13px 14px;outline:0;color:#17233b}
+.profile-field input:focus{border-color:#9db3ff;box-shadow:0 0 0 4px rgba(65,105,225,.09)}
+.profile-submit{width:100%;padding:13px;margin-top:8px}
+.profile-dialog>small{display:block;color:#98a3b4;font-size:10px;line-height:1.6;margin-top:14px}
+.profile-later{display:none;border:0;background:transparent;color:#8994a6;font-size:11px;margin:12px auto 0}
+.profile-overlay.editing .profile-later{display:block}
+@media(max-width:700px){.profile-chip{display:none}.profile-edit-button{font-size:9px;padding:7px}.topbar-right{flex-wrap:wrap;justify-content:flex-end;gap:6px}}
+@media(max-width:580px){.profile-dialog{padding:28px 21px}.profile-dialog h2{font-size:23px}}

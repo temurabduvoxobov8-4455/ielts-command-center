@@ -2090,6 +2090,99 @@ setTimeout(function () {
 
 }, 900);
 // =========================================
+// PORTABLE BACKUP & RESTORE
+// =========================================
+
+function exportIELTSBackup() {
+    const backup = {
+        app: "IELTS Command Center",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {}
+    };
+
+    const allowedKeys = [
+        "totalStudySeconds",
+        "ielts_scores",
+        "studyDays",
+        "ielts_mistakes",
+        "ielts_score_history",
+        "ieltsUserName",
+        "ieltsPracticeSessions"
+    ];
+
+    allowedKeys.forEach(key => {
+        const value = localStorage.getItem(key);
+        if (value !== null) backup.data[key] = value;
+    });
+
+    for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("ielts_daily_checklist_")) {
+            backup.data[key] = localStorage.getItem(key);
+        }
+    }
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ielts-command-center-backup-" + getTodayDate() + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function importIELTSBackup(file) {
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+        alert("This backup file is too large. Please select a valid IELTS backup.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function () {
+        try {
+            const backup = JSON.parse(reader.result);
+            if (backup.app !== "IELTS Command Center" || backup.version !== 1 ||
+                !backup.data || typeof backup.data !== "object" || Array.isArray(backup.data)) {
+                throw new Error("Invalid backup format");
+            }
+
+            const allowedKeys = new Set([
+                "totalStudySeconds",
+                "ielts_scores",
+                "studyDays",
+                "ielts_mistakes",
+                "ielts_score_history",
+                "ieltsUserName",
+                "ieltsPracticeSessions"
+            ]);
+
+            let restored = 0;
+            Object.entries(backup.data).forEach(([key, value]) => {
+                const allowed = allowedKeys.has(key) || key.startsWith("ielts_daily_checklist_");
+                if (allowed && typeof value === "string") {
+                    localStorage.setItem(key, value);
+                    restored++;
+                }
+            });
+
+            if (!restored) throw new Error("No IELTS data was found in this backup");
+            alert("Backup restored successfully. The page will now reload.");
+            window.location.reload();
+        } catch (error) {
+            alert("Could not restore this file. Please choose a valid IELTS Command Center backup.");
+        }
+    };
+    reader.onerror = function () {
+        alert("The backup file could not be read.");
+    };
+    reader.readAsText(file);
+}
+
+// =========================================
 // WRITING & SPEAKING PRACTICE JOURNAL
 // =========================================
 

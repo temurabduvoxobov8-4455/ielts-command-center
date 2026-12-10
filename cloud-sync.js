@@ -9,8 +9,7 @@
   const configured=()=>{
     const c=window.IELTS_FIREBASE_CONFIG||{};
     return !!(window.firebase&&c.apiKey&&c.projectId&&c.appId&&c.authDomain&&
-      !String(c.apiKey).startsWith("PASTE_")&&!String(c.projectId).startsWith("PASTE_")&&
-      window.IELTS_RECAPTCHA_SITE_KEY&&!String(window.IELTS_RECAPTCHA_SITE_KEY).startsWith("PASTE_"));
+      !String(c.apiKey).startsWith("PASTE_")&&!String(c.projectId).startsWith("PASTE_"));
   };
   let auth=null,db=null,user=null,saveTimer=null,appCheckReady=false,appReady=false,applyingCloud=false;
   const keysForSync=()=>Object.keys(localStorage).filter(k=>
@@ -40,7 +39,7 @@
     const signIn=document.getElementById("googleSignInButton");
     if(signIn)signIn.textContent=user?"Sign out":"Continue with Google";
     const note=document.getElementById("authSetupMessage");
-    if(note)note.textContent=!configured()?"Setup required: add your Firebase and reCAPTCHA site-key values to firebase-config.js.":user?"Signed in as "+(user.email||"Google user")+".":"Google sign-in is protected by Firebase App Check.";
+    if(note)note.textContent=!configured()?"Setup required: add your Firebase web configuration to firebase-config.js.":user?"Signed in as "+(user.email||"Google user")+".":"Google sign-in is ready. App Check can be added later.";
   };
   window.openCloudAuth=()=>{const m=document.getElementById("cloudAuthModal");if(m){m.classList.add("open");m.setAttribute("aria-hidden","false");}};
   window.closeCloudAuth=()=>{const m=document.getElementById("cloudAuthModal");if(m){m.classList.remove("open");m.setAttribute("aria-hidden","true");}};
@@ -76,9 +75,15 @@
     if(!configured()){setStatus("SETUP REQUIRED","");updateAuthUi();return;}
     try{
       if(!firebase.apps.length)firebase.initializeApp(window.IELTS_FIREBASE_CONFIG);
-      const appCheck=firebase.appCheck();
-      appCheck.activate(new firebase.appCheck.ReCaptchaV3Provider(window.IELTS_RECAPTCHA_SITE_KEY),true);
-      appCheckReady=true;
+      // App Check is optional. On the Firebase Spark plan, allow Auth and
+      // Firestore to work without a reCAPTCHA/Fraud Defense key.
+      const siteKey=window.IELTS_RECAPTCHA_SITE_KEY;
+      if(siteKey&&!String(siteKey).startsWith("PASTE_")){
+        try{
+          firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(siteKey),true);
+          appCheckReady=true;
+        }catch(checkError){console.warn("App Check was not activated; continuing without it.",checkError);}
+      }
       auth=firebase.auth();db=firebase.firestore();appReady=true;
       auth.onAuthStateChanged(loadCloudForUser);
       updateAuthUi();

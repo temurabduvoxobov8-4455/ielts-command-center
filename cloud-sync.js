@@ -15,13 +15,21 @@
   const keysForSync=()=>Object.keys(localStorage).filter(k=>
     ["totalStudySeconds","studyDays","ielts_scores","ielts_score_history","ielts_mistakes","ielts_practice_sessions","ieltsReadingAttempts","practiceSessions","ielts_user_profile","ielts_user_goals"].includes(k)||k.startsWith("ielts_daily_checklist_")||k.startsWith("ielts_study_seconds_"));
   const snapshot=()=>{const data={};keysForSync().forEach(k=>{data[k]=localStorage.getItem(k);});return data;};
+  const reportCloudError=(err,context)=>{
+    const code=err&&err.code?String(err.code):"unknown";
+    const message=err&&err.message?String(err.message):"No additional error details.";
+    console.error(context,err);
+    const note=document.getElementById("authSetupMessage");
+    if(note)note.textContent="Cloud sync failed ("+code+"): "+message;
+    setStatus("SYNC ERROR · "+code,"");
+  };
   const saveCloud=async()=>{
     if(!user||!db||applyingCloud)return;
     setStatus("SYNCING…","syncing");
     try{
       await db.collection("users").doc(user.uid).set({data:snapshot(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
       setStatus("CLOUD SAVED","connected");
-    }catch(err){console.error("Cloud sync failed:",err);setStatus("SYNC ERROR","");}
+    }catch(err){reportCloudError(err,"Cloud sync failed:");}
   };
   const scheduleSave=()=>{
     if(!user||applyingCloud)return;
@@ -69,7 +77,7 @@
         await saveCloud();
       }
       updateAuthUi();
-    }catch(err){applyingCloud=false;console.error("Cloud load failed:",err);setStatus("SYNC ERROR","");}
+    }catch(err){applyingCloud=false;reportCloudError(err,"Cloud load failed:");}
   }
   function initCloud(){
     if(!configured()){setStatus("SETUP REQUIRED","");updateAuthUi();return;}

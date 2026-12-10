@@ -3377,3 +3377,16 @@ footer { color:#65728a; border-top:1px solid var(--line); padding-top:18px; }
   .practice-history-heading { align-items:flex-start; flex-direction:column; }
   .practice-history-heading select { width:100%; }
 }
+
+
+/* =========================================
+   BACKUP & RESTORE PANEL
+========================================= */
+.backup-card { grid-column:1 / -1; }
+.backup-description { color:#9aa7bc; font-size:12px; line-height:1.7; max-width:760px; }
+.backup-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:17px; }
+.backup-export,.backup-import { display:inline-flex; min-height:42px; align-items:center; justify-content:center; padding:0 16px; border-radius:11px; cursor:pointer; font-size:10px; font-weight:750; letter-spacing:.09em; }
+.backup-export { border:0; color:#fff; background:linear-gradient(110deg,#668cff,#9277ed); }
+.backup-import { border:1px solid rgba(148,163,184,.2); color:#c5d1e6; background:rgba(255,255,255,.035); }
+#backupFile { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+.backup-note { margin-top:12px; color:#78869d; font-size:10px; line-height:1.6; }

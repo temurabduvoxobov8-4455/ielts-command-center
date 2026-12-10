@@ -2064,6 +2064,8 @@ setTimeout(function () {
 
     const main = document.querySelector("main");
     const name = localStorage.getItem("ieltsUserName") || "STUDENT";
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? "GOOD MORNING" : hour < 18 ? "GOOD AFTERNOON" : "GOOD EVENING";
 
     if (!main) return;
 

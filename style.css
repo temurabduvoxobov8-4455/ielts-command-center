@@ -291,3 +291,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .score-field input:focus,.form-label input:focus,.form-label textarea:focus,.mistake-tools input:focus{transition:box-shadow .2s,border-color .2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:760px){.welcome-banner:after{right:-20%;opacity:.55}.banner-art .orbit-one{width:145px;height:145px}.banner-art .orbit-two{width:175px;height:105px}}
+
+
+/* Dashboard hero illustration */
+.banner-art{position:relative;isolation:isolate;min-height:280px;display:grid;place-items:center;overflow:visible}
+.hero-illustration{position:absolute;z-index:-1;width:min(100%,440px);height:auto;max-height:340px;object-fit:contain;filter:drop-shadow(0 18px 35px rgba(15,35,90,.22));animation:heroFloat 7s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translate3d(0,0,0) rotate(-1deg)}50%{transform:translate3d(0,-10px,0) rotate(1deg)}}
+.banner-core{z-index:2;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.55)}
+.banner-art .orbit{z-index:1;pointer-events:none}
+@media(max-width:760px){.banner-art{min-height:220px;margin-top:10px}.hero-illustration{width:min(100%,340px);max-height:250px}}
+@media(prefers-reduced-motion:reduce){.hero-illustration{animation:none}}

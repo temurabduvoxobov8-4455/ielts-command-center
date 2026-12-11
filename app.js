@@ -219,7 +219,6 @@ function openProfileEditor(){
   $("profileTitle").textContent=profile?"Update your profile":"Welcome to your study space.";
   $("profileIntro").textContent=profile?"You can change the name and age shown in your personal dashboard.":"First, tell us what to call you and your age. This profile is used only to personalise your dashboard.";
   $("profileName").value=profile?.name||"";
-  $("profileAge").value=profile?.age||"";
   $("profileCancel").style.display=profile?"block":"none";
   modal.classList.toggle("editing",!!profile);
   modal.classList.add("open");modal.setAttribute("aria-hidden","false");
@@ -232,10 +231,8 @@ function closeProfileEditor(){
 function saveProfile(event){
   event.preventDefault();
   const name=$("profileName").value.trim().replace(/\s+/g," ");
-  const age=Number($("profileAge").value);
   if(name.length<2||name.length>40){toast("Please enter a name between 2 and 40 characters.");return;}
-  if(!Number.isInteger(age)||age<5||age>100){toast("Please enter a valid age.");return;}
-  writeJSON(PROFILE_KEY,{name,age,updatedAt:new Date().toISOString()});
+  writeJSON(PROFILE_KEY,{name,updatedAt:new Date().toISOString()});
   renderUserProfile();
   const modal=$("profileModal");modal?.classList.remove("open");modal?.setAttribute("aria-hidden","true");
   toast("Profile saved.");

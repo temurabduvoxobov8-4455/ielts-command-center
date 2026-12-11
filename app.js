@@ -240,4 +240,32 @@ function saveProfile(event){
 
 function refreshApp(){renderUserProfile();renderWeeklyGoals();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();}
 function init(){if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
-document.addEventListener("DOMContentLoaded",init);
+
+
+/* Signature interaction: cursor reveals hidden editorial typography. */
+function initHeroDiscovery(){
+  const hero=document.querySelector(".welcome-banner");
+  const stage=document.querySelector(".hero-discovery");
+  if(!hero||!stage)return;
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if(reduce||!finePointer)return;
+  let frame=0;
+  hero.addEventListener("pointermove",event=>{
+    if(frame)return;
+    frame=requestAnimationFrame(()=>{
+      const rect=hero.getBoundingClientRect();
+      const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
+      const y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));
+      stage.style.setProperty("--spot-x",x+"%");
+      stage.style.setProperty("--spot-y",y+"%");
+      frame=0;
+    });
+  },{passive:true});
+  hero.addEventListener("pointerleave",()=>{
+    stage.style.setProperty("--spot-x","50%");
+    stage.style.setProperty("--spot-y","50%");
+  },{passive:true});
+}
+
+document.addEventListener("DOMContentLoaded",()=>{init();initHeroDiscovery();});

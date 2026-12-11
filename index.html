@@ -26,6 +26,7 @@
         <button class="nav-button" data-page="ielts" onclick="showPage('ielts')"><span>◈</span> IELTS analytics</button>
         <button class="nav-button" data-page="practice" onclick="showPage('practice')"><span>✎</span> Practice studio</button>
         <button class="nav-button" data-page="reading" onclick="showPage('reading')"><span>▤</span> Reading library <em>40</em></button>
+        <button class="nav-button" data-page="writing-checker" onclick="showPage('writing-checker')"><span>✧</span> AI Writing Checker</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="sidebar-note"><span class="note-icon">✦</span><strong>Small steps. Real progress.</strong><p>Consistency makes your preparation measurable.</p></div>
@@ -159,6 +160,34 @@
         <section class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR PRACTICE RECORD</span><h3>Recent sessions</h3></div><select id="practiceFilter" onchange="renderPracticeSessions()"><option>All</option><option>Writing</option><option>Speaking</option></select></div><div id="practiceSessionList" class="session-list"></div></section>
       </section>
 
+      <section class="page" id="page-writing-checker">
+        <div class="page-intro"><div><span class="eyebrow">CRITERIA-BASED FEEDBACK</span><h2>AI Writing Checker</h2><p>Write under timed conditions, then review criterion-level feedback and your revision priorities.</p></div><span class="soft-pill">PRACTICE ESTIMATE</span></div>
+        <div class="writing-checker-grid">
+          <section class="panel writing-editor-panel">
+            <div class="writing-editor-toolbar">
+              <label class="form-label">IELTS task<select id="wcTaskType"><option value="Task 2 — Essay">Task 2 — Essay · 40 min</option><option value="Task 1 — Academic">Task 1 — Academic · 20 min</option><option value="Task 1 — General Training">Task 1 — General Training · 20 min</option></select></label>
+              <div class="writing-clock-wrap"><span class="eyebrow">TIME LEFT</span><strong id="wcClock">40:00</strong></div>
+            </div>
+            <label class="form-label" for="wcPrompt">Question / task prompt</label>
+            <textarea id="wcPrompt" rows="3" placeholder="Paste or write the IELTS question here..."></textarea>
+            <label class="form-label" for="wcEssay">Your response</label>
+            <textarea id="wcEssay" class="writing-essay-input" rows="18" maxlength="12000" placeholder="Start writing your response here. Your draft stays in this browser until you submit it..." spellcheck="true"></textarea>
+            <div class="writing-editor-footer"><span id="wcWordCount" class="soft-pill">0 words</span><span id="wcTargetWords">Task 2 target: 250+ words</span><span id="wcTimerStatus" class="muted-note">Timer ready</span></div>
+            <div class="writing-editor-actions"><button class="button button-primary" id="wcStartTimer" type="button">Start timer</button><button class="button button-outline" id="wcResetTimer" type="button">Reset</button><button class="button button-primary" id="wcSubmit" type="button">Submit for feedback</button></div>
+            <p class="disclaimer">AI feedback is an educational estimate, not an official IELTS score or a substitute for a qualified examiner.</p>
+          </section>
+          <aside class="writing-side-column">
+            <section class="panel"><div class="panel-heading"><div><span class="eyebrow">FEEDBACK CONNECTION</span><h3>AI service endpoint</h3></div><span class="soft-pill" id="wcConnectionState">NOT SET</span></div>
+              <p class="muted-note">Deploy the included Cloudflare Worker, then paste its public URL here. No private API key belongs in this website.</p>
+              <label class="form-label" for="wcEndpoint">Worker URL</label><input id="wcEndpoint" type="url" placeholder="https://your-worker.your-subdomain.workers.dev">
+              <button class="button button-outline" id="wcSaveEndpoint" type="button">Save endpoint</button>
+            </section>
+            <section class="panel"><div class="panel-heading"><div><span class="eyebrow">YOUR WRITING RECORD</span><h3>Recent submissions</h3></div><span id="wcHistoryCount" class="soft-pill">0 saved</span></div><div id="wcHistory" class="wc-history-list"><p class="empty-state">Your submitted drafts will appear here.</p></div></section>
+          </aside>
+        </div>
+        <section class="panel wc-results-panel" id="wcResults" aria-live="polite"><div class="panel-heading"><div><span class="eyebrow">AFTER SUBMISSION</span><h3>Writing feedback</h3></div><span class="soft-pill">FOUR CRITERIA</span></div><p class="empty-state">Submit a response to see criterion estimates, strengths and revision priorities.</p></section>
+      </section>
+
       <section class="page" id="page-reading">
         <div class="reading-intro-banner"><div><span class="eyebrow light">ACADEMIC READING PRACTICE</span><h2>40 original passages.<br>One stronger reader.</h2><p>Explore a growing set of original IELTS-style texts. Each passage includes comprehension questions, explanations and a saved result.</p></div><div class="reading-count"><strong>40</strong><span>PASSAGES</span><small>120 practice questions</small></div></div>
         <div class="reading-overview"><div><span class="eyebrow">PASSAGE LIBRARY</span><h2>Choose your next passage</h2><p>Practise one passage at a time. The library tracks your completion and accuracy.</p></div><div class="reading-progress-card"><strong id="readingLibraryProgress">0 / 40</strong><span>COMPLETED</span><div class="progress-track"><div id="readingLibraryBar"></div></div></div></div>
@@ -174,6 +203,7 @@
         <button data-page="ielts" onclick="showPage('ielts')"><span>◈</span><small>Analytics</small></button>
         <button data-page="practice" onclick="showPage('practice')"><span>✎</span><small>Practice</small></button>
         <button data-page="reading" onclick="showPage('reading')"><span>▤</span><small>Reading</small></button>
+        <button data-page="writing-checker" onclick="showPage('writing-checker')"><span>✧</span><small>Writing AI</small></button>
       </nav>
       <footer class="app-footer"><span>IELTS COMMAND CENTER</span><span id="footerSaveStatus">Saved in this browser until cloud sync is connected.</span></footer>
     </main>
@@ -211,6 +241,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="app.js"></script>
+  <script src="writing-checker.js"></script>
   <script src="cloud-sync.js"></script>
 </body>
 </html>

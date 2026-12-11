@@ -254,7 +254,7 @@ function initHeroDiscovery(){
   hero.addEventListener("pointermove",event=>{
     if(frame)return;
     frame=requestAnimationFrame(()=>{
-      const rect=hero.getBoundingClientRect();
+      const rect=stage.getBoundingClientRect();
       const x=Math.max(0,Math.min(100,(event.clientX-rect.left)/rect.width*100));
       const y=Math.max(0,Math.min(100,(event.clientY-rect.top)/rect.height*100));
       stage.style.setProperty("--spot-x",x+"%");

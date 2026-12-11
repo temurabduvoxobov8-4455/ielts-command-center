@@ -13,7 +13,7 @@
   };
   let auth=null,db=null,user=null,saveTimer=null,appCheckReady=false,appReady=false,applyingCloud=false;
   const keysForSync=()=>Object.keys(localStorage).filter(k=>
-    ["totalStudySeconds","studyDays","ielts_scores","ielts_score_history","ielts_mistakes","ielts_practice_sessions","ieltsReadingAttempts","practiceSessions","ielts_user_profile","ielts_user_goals"].includes(k)||k.startsWith("ielts_daily_checklist_")||k.startsWith("ielts_study_seconds_"));
+    ["totalStudySeconds","studyDays","ielts_scores","ielts_score_history","ielts_mistakes","ielts_practice_sessions","ieltsReadingAttempts","practiceSessions","ielts_user_profile","ielts_user_goals","ielts_writing_checker_history_v1"].includes(k)||k.startsWith("ielts_daily_checklist_")||k.startsWith("ielts_study_seconds_"));
   const snapshot=()=>{const data={};keysForSync().forEach(k=>{data[k]=localStorage.getItem(k);});return data;};
   const reportCloudError=(err,context)=>{
     const code=err&&err.code?String(err.code):"unknown";

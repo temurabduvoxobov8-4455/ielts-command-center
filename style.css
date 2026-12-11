@@ -1520,3 +1520,36 @@ body{
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Command Center 2.1 · journey, intelligence and mobile navigation */
+.journey-panel{margin:18px 0;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);overflow:hidden}
+.journey-track-wrap{padding:24px 10px 4px}.journey-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#e7ebf5,#dfe6fa);position:relative}
+.journey-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#7e98e9,#4169e1);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.journey-marker{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:23px;height:23px;border:4px solid #fff;border-radius:50%;background:#4169e1;box-shadow:0 0 0 4px #4169e126,0 4px 12px #3155c733;transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.journey-marker b{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);white-space:nowrap;background:#1e2d4d;color:#fff;padding:5px 8px;border-radius:7px;font:700 10px 'DM Sans',sans-serif}
+.journey-labels{display:flex;justify-content:space-between;margin-top:17px;color:#8995a8;font-size:10px;font-weight:700}
+.journey-bottom{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:23px;padding-top:17px;border-top:1px solid #edf0f5}
+.journey-bottom>p{max-width:480px;margin:0;color:#77849a;font-size:12px;line-height:1.7}
+.xp-block{width:min(100%,245px);display:grid;gap:6px}.xp-block>span{font-size:8px;letter-spacing:1.3px;font-weight:800;color:#9aa4b4}.xp-block strong{font-size:12px;color:#34435f}.xp-block small{font-size:9px;color:#8a96a9}
+.xp-track{height:5px;background:#edf0f6;border-radius:20px;overflow:hidden}.xp-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#dba24d,#edc477);border-radius:20px;transition:width .6s}
+.dashboard-insights{display:grid;grid-template-columns:1.1fr .9fr;gap:17px;margin:17px 0}.smart-plan-content{display:grid;gap:11px}
+.smart-task{display:grid;grid-template-columns:30px 1fr auto;gap:11px;align-items:center;padding:10px 0;border-bottom:1px solid #f0f2f6}.smart-task:last-child{border-bottom:0}
+.smart-task-index{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#edf2ff;color:#4169e1;font-size:9px;font-weight:800}
+.smart-task strong{display:block;font-size:11px;color:#34435f}.smart-task small{display:block;margin-top:4px;color:#8a96a9;font-size:9px;line-height:1.5}.smart-task em{font-size:9px;font-style:normal;font-weight:800;color:#8b96a8;white-space:nowrap}
+.activity-heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;padding:8px 0}.heat-cell{aspect-ratio:1;border-radius:5px;background:#eff2f7;min-width:0}
+.heat-cell.level-1{background:#dce5ff}.heat-cell.level-2{background:#aebff6}.heat-cell.level-3{background:#7894e9}.heat-cell.level-4{background:#4169e1}
+.heatmap-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;color:#9aa4b4;font-size:9px}.heatmap-legend i{width:10px;height:10px;border-radius:3px;background:#eff2f7}.heatmap-legend i:nth-of-type(2){background:#dce5ff}.heatmap-legend i:nth-of-type(3){background:#aebff6}.heatmap-legend i:nth-of-type(4){background:#4169e1}
+.theme-toggle{font-size:17px;line-height:1}.mobile-nav{display:none}
+@media(max-width:760px){.dashboard-insights{grid-template-columns:1fr}.journey-bottom{align-items:flex-start;flex-direction:column}.xp-block{width:100%}.mobile-nav{position:fixed;z-index:40;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;background:rgba(255,255,255,.94);border:1px solid #e6ebf3;border-radius:18px;box-shadow:0 12px 36px #17233b1c;backdrop-filter:blur(18px)}.mobile-nav button{border:0;background:transparent;border-radius:12px;display:grid;justify-items:center;gap:2px;padding:6px 3px;color:#8995a8}.mobile-nav button span{font-size:17px;line-height:1.1}.mobile-nav button small{font-size:9px;font-weight:700}.mobile-nav button.active{background:#edf2ff;color:#3155c7}.app-footer{padding-bottom:78px}.main-area{padding-bottom:82px}}
+html[data-theme="dark"]{color-scheme:dark;--bg:#111827;--surface:#1b2536;--ink:#edf2fb;--muted:#a0aec2;--line:#303c50;--blue-soft:#26365d;--shadow:0 10px 34px #0004}
+html[data-theme="dark"] body{background:#111827;color:#edf2fb}
+html[data-theme="dark"] .sidebar,html[data-theme="dark"] .panel,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .weekly-progress,html[data-theme="dark"] .reading-progress-card,html[data-theme="dark"] .profile-chip,html[data-theme="dark"] .profile-edit-button,html[data-theme="dark"] .mobile-nav{background:#1b2536;color:#edf2fb;border-color:#303c50}
+html[data-theme="dark"] .nav-button{color:#aebbd0}html[data-theme="dark"] .nav-button.active,html[data-theme="dark"] .mobile-nav button.active{background:#26365d;color:#dce6ff;border-color:#354b7a}
+html[data-theme="dark"] .stat-card small,html[data-theme="dark"] .panel p,html[data-theme="dark"] .smart-task small,html[data-theme="dark"] .journey-bottom>p{color:#a0aec2}
+html[data-theme="dark"] .stat-card>strong,html[data-theme="dark"] .panel h3,html[data-theme="dark"] .smart-task strong,html[data-theme="dark"] .xp-block strong{color:#edf2fb}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .search-box,html[data-theme="dark"] .passage-card,html[data-theme="dark"] .history-item,html[data-theme="dark"] .mistake-item,html[data-theme="dark"] .session-item,html[data-theme="dark"] .attempt-item,html[data-theme="dark"] .goal-field input{background:#202c40;color:#edf2fb;border-color:#39465c}
+html[data-theme="dark"] .journey-panel,html[data-theme="dark"] .smart-plan-panel,html[data-theme="dark"] .heatmap-panel{background:#1b2536}
+html[data-theme="dark"] .journey-labels,html[data-theme="dark"] .xp-block>span,html[data-theme="dark"] .xp-block small{color:#9eacc2}
+html[data-theme="dark"] .heat-cell{background:#2b374b}html[data-theme="dark"] .heat-cell.level-1{background:#354b7a}html[data-theme="dark"] .heat-cell.level-2{background:#4169a9}html[data-theme="dark"] .heat-cell.level-3{background:#527ed1}html[data-theme="dark"] .heat-cell.level-4{background:#7899ef}
+html[data-theme="dark"] .mobile-nav{box-shadow:0 12px 36px #0008}
+@media(prefers-reduced-motion:reduce){.journey-fill,.journey-marker,.xp-track i{transition:none!important}}

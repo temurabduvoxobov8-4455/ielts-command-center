@@ -1008,3 +1008,171 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     transition:none!important;transform:none!important;
   }
 }
+
+
+/* =========================================================
+   DESIGN 3.2 — Premium calm workspace
+   Visual-only refinement; all existing application behaviour
+   and component hooks remain unchanged.
+   ========================================================= */
+:root{
+  --cc-canvas:#f5f7fc;
+  --cc-ink:#172642;
+  --cc-muted:#77849b;
+  --cc-line:#e7ecf5;
+  --cc-accent:#4969e8;
+  --cc-accent-soft:#eef2ff;
+  --cc-card-shadow:0 8px 28px rgba(25,43,82,.045);
+}
+body{
+  background:
+    radial-gradient(ellipse at 78% 0%,rgba(111,135,239,.075),transparent 31%),
+    var(--cc-canvas);
+  color:var(--cc-ink);
+}
+.sidebar{
+  width:258px;
+  padding:27px 19px 22px;
+  border-right:1px solid rgba(226,232,243,.9);
+  box-shadow:8px 0 34px rgba(31,48,86,.025);
+}
+.brand{padding:3px 8px 39px;gap:13px}
+.brand-mark{
+  width:44px;height:44px;border-radius:15px;
+  background:linear-gradient(145deg,#708af4,#3d5ed7);
+  box-shadow:0 9px 22px rgba(67,94,218,.2);
+}
+.brand strong{font-size:11px;letter-spacing:.075em}
+.nav-label{padding-left:13px;color:#a0aabd;font-size:9px;letter-spacing:.17em}
+.side-nav{gap:7px}
+.nav-button{
+  min-height:46px;padding:11px 13px;border-radius:12px;
+  color:#687791;font-size:12px;font-weight:650;
+}
+.nav-button span{font-size:17px}
+.nav-button.active{
+  color:#3d5ed5;
+  background:linear-gradient(100deg,#edf1ff,#f6f7ff);
+  border:1px solid #e3e9ff;
+  box-shadow:inset 3px 0 0 #5874e8;
+}
+.nav-button:not(.active):hover{background:#f7f8fc;color:#263957}
+.sidebar-note{
+  padding:17px;border-radius:15px;
+  background:linear-gradient(145deg,#f6f8ff,#fff);
+  border-color:#e9edfa;
+}
+.main-area{margin-left:258px;padding:29px 44px 24px}
+.topbar{
+  min-height:72px;margin-bottom:25px;padding-bottom:18px;
+  border-bottom:1px solid #e8edf5;
+}
+.topbar h1{font-size:28px;letter-spacing:-.045em}
+.eyebrow{font-size:9px;letter-spacing:.16em}
+.topbar-right{gap:8px}
+.profile-chip,.profile-edit-button,.today-chip,.cloud-sync-status{
+  min-height:35px;border-radius:10px;background:#fff;border-color:#e7ebf3;
+}
+.welcome-banner{
+  min-height:278px;padding:39px 43px;border-radius:24px;
+  background:
+    radial-gradient(circle at 82% 12%,rgba(191,204,255,.25),transparent 25%),
+    linear-gradient(112deg,#263d91 0%,#4665d3 58%,#7186ed 100%);
+  box-shadow:0 18px 42px rgba(44,67,151,.16);
+}
+.welcome-banner h2{
+  font-size:clamp(29px,3vw,39px);
+  line-height:1.16;letter-spacing:-.055em;
+}
+.welcome-banner p{font-size:13px;line-height:1.8;color:#e5eaff}
+.welcome-banner .button-white{
+  min-height:43px;padding:12px 17px;border-radius:11px;
+}
+.banner-art{margin-right:30px}
+.hero-illustration{filter:drop-shadow(0 24px 30px rgba(9,18,55,.25))}
+.stat-grid{gap:17px;margin:21px 0}
+.stat-card{
+  padding:20px 21px;border-radius:17px;
+  border:1px solid #e8edf5;background:#fff;
+  box-shadow:var(--cc-card-shadow);
+}
+.stat-card:before{height:2px;opacity:.65}
+.stat-card>strong{font-size:30px;letter-spacing:-.055em}
+.stat-top>span:first-child{font-size:11px;color:#71809a}
+.stat-card>small{font-size:10px;color:#98a3b4}
+.panel{
+  padding:23px;border-radius:18px;
+  border:1px solid #e7ecf4;background:rgba(255,255,255,.97);
+  box-shadow:var(--cc-card-shadow);
+}
+.panel-heading{margin-bottom:20px}
+.panel-heading h3,.practice-heading h3{font-size:17px;letter-spacing:-.035em}
+.timer-face{
+  border:1px solid #e8edfb;border-radius:18px;
+  background:radial-gradient(circle at 50% 0%,rgba(104,127,239,.12),transparent 65%),#fbfcff;
+}
+.timer-face strong{color:#29458f;letter-spacing:-.045em}
+.button{min-height:39px;border-radius:10px;font-size:11px}
+.button-primary{background:linear-gradient(110deg,#5874ed,#405ed9)}
+.button-primary:hover{background:linear-gradient(110deg,#4967e2,#344fc6)}
+.quick-links>button{
+  min-height:72px;padding:14px;border-radius:14px;
+  background:#fcfdff;border-color:#e9edf5;
+}
+.quick-links>button:hover{
+  background:#fff;border-color:#dce4ff;
+  box-shadow:0 8px 20px rgba(42,64,125,.06);
+}
+.quick-icon{width:40px;height:40px;border-radius:13px}
+.reading-intro-banner{
+  min-height:220px;padding:34px 39px;border-radius:22px;
+}
+.reading-intro-banner h2{font-size:clamp(28px,3vw,37px);letter-spacing:-.05em}
+.reading-intro-banner p{font-size:12px;line-height:1.8}
+.reading-count{width:145px;height:145px;border-radius:22px}
+.reading-overview{margin:26px 0 17px}
+.reading-overview h2{font-size:23px;letter-spacing:-.04em}
+.reading-progress-card{border-radius:14px;box-shadow:0 4px 16px rgba(25,43,82,.035)}
+.library-tools select,.search-box{min-height:46px;border-radius:11px}
+.passage-grid{gap:12px}
+.passage-card{
+  min-height:148px;padding:16px;border-radius:14px;
+  box-shadow:0 3px 12px rgba(25,43,82,.025);
+}
+.passage-card h3{font-size:13px;letter-spacing:-.015em}
+.passage-card:hover{transform:translateY(-3px)}
+.reading-workspace{border-radius:17px;box-shadow:0 10px 30px rgba(25,43,82,.055)}
+.reading-workspace-top{padding:20px 23px}
+.passage-text{padding:25px 27px;line-height:2}
+.question-set{padding:22px;background:#fafbfe}
+.reading-question{border-radius:12px;padding:15px}
+.question-option{border-radius:9px;padding:10px 11px}
+.passage-actions{padding:15px 21px}
+.toast{border-radius:12px;box-shadow:0 12px 35px rgba(20,32,60,.18)}
+@media(max-width:1150px){
+  .sidebar{width:238px}
+  .main-area{margin-left:238px;padding-left:27px;padding-right:27px}
+}
+@media(max-width:850px){
+  .sidebar{width:76px;padding:20px 10px}
+  .main-area{margin-left:76px;padding:21px 18px}
+  .brand{padding:0 5px 29px}
+}
+@media(max-width:580px){
+  .main-area{padding:15px 12px 20px}
+  .topbar{padding-bottom:13px}
+  .topbar h1{font-size:23px}
+  .welcome-banner{padding:23px;border-radius:18px}
+  .welcome-banner h2{font-size:27px}
+  .stat-card{padding:14px}
+  .stat-card>strong{font-size:24px}
+  .panel{padding:15px}
+  .reading-intro-banner{padding:22px;border-radius:17px}
+  .reading-intro-banner h2{font-size:25px}
+  .reading-count{width:88px;height:88px;padding:10px;border-radius:15px}
+  .reading-count strong{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-illustration{animation:none!important}
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
+}

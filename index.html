@@ -155,10 +155,9 @@
       <div class="auth-brand-mark">IC</div>
       <span class="eyebrow">PERSONALISE YOUR WORKSPACE</span>
       <h2 id="profileTitle">Welcome to your study space.</h2>
-      <p id="profileIntro">First, tell us what to call you and your age. This profile is used only to personalise your dashboard.</p>
+      <p id="profileIntro">Add a name to personalise your dashboard. No extra personal details are needed.</p>
       <form id="profileForm" onsubmit="saveProfile(event)">
         <label class="profile-field">Your name<input id="profileName" name="name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your name" required></label>
-        <label class="profile-field">Your age<input id="profileAge" name="age" type="number" min="5" max="100" inputmode="numeric" placeholder="Enter your age" required></label>
         <button class="button button-primary profile-submit" type="submit">Save and continue</button>
       </form>
       <small>Your details are not shown publicly. They stay in this browser unless you connect cloud sync.</small>
@@ -172,7 +171,7 @@
       <span class="eyebrow">YOUR PERSONAL STUDY SPACE</span>
       <h2 id="authDialogTitle">Keep your progress safe.</h2>
       <p>Sign in with Google to sync your IELTS scores, study time, notes and Reading results across devices.</p>
-      <div class="security-points"><span>✓ Google account sign-in</span><span>✓ Automatic reCAPTCHA bot protection</span><span>✓ Private cloud data for your account</span></div>
+      <div class="security-points"><span>✓ Google account sign-in</span><span>✓ Account-based access to your private cloud data</span><span>✓ Private cloud data for your account</span></div>
       <button class="button button-primary auth-google-button" id="googleSignInButton" onclick="signInWithGoogle()">Continue with Google</button>
       <small id="authSetupMessage">Cloud sign-in needs a Firebase project configuration first.</small>
     </section>

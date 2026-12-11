@@ -1553,3 +1553,11 @@ html[data-theme="dark"] .journey-labels,html[data-theme="dark"] .xp-block>span,h
 html[data-theme="dark"] .heat-cell{background:#2b374b}html[data-theme="dark"] .heat-cell.level-1{background:#354b7a}html[data-theme="dark"] .heat-cell.level-2{background:#4169a9}html[data-theme="dark"] .heat-cell.level-3{background:#527ed1}html[data-theme="dark"] .heat-cell.level-4{background:#7899ef}
 html[data-theme="dark"] .mobile-nav{box-shadow:0 12px 36px #0008}
 @media(prefers-reduced-motion:reduce){.journey-fill,.journey-marker,.xp-track i{transition:none!important}}
+
+/* Checklist completion ring */
+.checklist-heading-right{display:flex;align-items:center;gap:12px}
+.checklist-ring{--progress:0%;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#4169e1 var(--progress),#edf1f7 0);position:relative;flex:none}
+.checklist-ring:before{content:"";position:absolute;inset:4px;background:#fff;border-radius:50%}
+.checklist-ring b{position:relative;z-index:1;font-size:9px;color:#4564b8}
+html[data-theme="dark"] .checklist-ring:before{background:#1b2536}
+html[data-theme="dark"] .checklist-ring{background:conic-gradient(#7899ef var(--progress),#354156 0)}

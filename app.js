@@ -127,7 +127,7 @@ const readingPassages = passageSeeds.map((row,index)=>({
 
 function showPage(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id==="page-"+name));
-  document.querySelectorAll(".nav-button").forEach(button=>button.classList.toggle("active",button.dataset.page===name));
+  document.querySelectorAll(".nav-button,.mobile-nav button").forEach(button=>button.classList.toggle("active",button.dataset.page===name));
   const titles={dashboard:["YOUR STUDY OVERVIEW","Dashboard"],ielts:["MEASURE WHAT MATTERS","IELTS analytics"],practice:["BUILD BETTER HABITS","Practice studio"],reading:["ACADEMIC READING PRACTICE","Reading library"]};
   if($("pageEyebrow"))$("pageEyebrow").textContent=titles[name][0];
   if($("pageTitle"))$("pageTitle").textContent=titles[name][1];
@@ -238,8 +238,46 @@ function saveProfile(event){
   toast("Profile saved.");
 }
 
-function refreshApp(){renderUserProfile();renderWeeklyGoals();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();}
-function init(){if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
+
+/* Dashboard intelligence · derived only from existing local records */
+const THEME_KEY="ielts_theme";
+function applyTheme(theme){
+  const dark=theme==="dark";
+  document.documentElement.dataset.theme=dark?"dark":"light";
+  const button=$("themeToggle");
+  if(button){button.textContent=dark?"☼":"◐";button.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");button.title=dark?"Switch to light mode":"Switch to dark mode";}
+}
+function toggleTheme(){const next=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem(THEME_KEY,next);applyTheme(next);}
+function renderBandJourney(){
+  const saved=readJSON(STORAGE.scores,{}),vals=["listening","reading","writing","speaking"].map(k=>Number(saved[k])).filter(v=>Number.isFinite(v)&&v>=0&&v<=9);
+  const current=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:5,goal=Number(readJSON(GOALS_KEY,{}).band)||7,pos=Math.max(0,Math.min(100,(current-5)/4*100));
+  if($("journeyFill"))$("journeyFill").style.width=pos+"%";
+  if($("journeyMarker"))$("journeyMarker").style.left=pos+"%";
+  if($("journeyCurrent"))$("journeyCurrent").textContent=current.toFixed(1);
+  if($("journeyTarget"))$("journeyTarget").textContent="Target · Band "+goal.toFixed(1);
+  if($("journeyInsight"))$("journeyInsight").textContent=!vals.length?"Your journey starts with consistent practice. Add your current scores to personalise this path.":current>=goal?"You have reached your target average. Keep practising to make the result consistent.":"Your current average is "+current.toFixed(1)+". A "+(goal-current).toFixed(1)+"-band-point gap remains to your target. Focus on your weakest skill first.";
+  const seconds=Number(localStorage.getItem(STORAGE.study))||0,reads=readingAttempts.filter(x=>x.completed).length,practices=practiceSessions.length,xp=Math.floor(seconds/60)+reads*30+practices*20,level=Math.floor(xp/250)+1,within=xp%250,names=["Starter","Builder","Achiever","Strategist","Master"];
+  if($("xpLevel"))$("xpLevel").textContent="Level "+level+" · "+names[Math.min(names.length-1,level-1)];
+  if($("xpFill"))$("xpFill").style.width=(within/250*100)+"%";
+  if($("xpCaption"))$("xpCaption").textContent=xp.toLocaleString()+" XP earned · "+(250-within)+" XP to next level";
+}
+function renderSmartPlan(){
+  const host=$("smartPlanContent");if(!host)return;
+  const scores=readJSON(STORAGE.scores,{}),names={listening:"Listening",reading:"Reading",writing:"Writing",speaking:"Speaking"};
+  const valid=Object.entries(names).map(([key,name])=>({name,score:Number(scores[key])})).filter(x=>Number.isFinite(x.score)&&x.score>=0&&x.score<=9);
+  if(!valid.length){host.innerHTML='<p>Add your four skill scores in IELTS analytics to unlock a focused plan.</p><button class="button button-outline" onclick="showPage(\'ielts\')">Add skill scores →</button>';return;}
+  valid.sort((a,b)=>a.score-b.score);const weak=valid[0],next=valid[1]||weak;
+  const tasks=[{time:"25 min",title:weak.name+" · focused practice",detail:"Work on your lowest recorded skill (Band "+weak.score.toFixed(1)+")."},{time:"20 min",title:"Review and correct mistakes",detail:"Write down why each answer was wrong and how to avoid repeating it."},{time:"15 min",title:next.name+" · maintenance",detail:"Keep your second skill active with a short, timed exercise."}];
+  host.innerHTML=tasks.map((t,i)=>'<article class="smart-task"><span class="smart-task-index">0'+(i+1)+'</span><div><strong>'+safeText(t.title)+'</strong><small>'+safeText(t.detail)+'</small></div><em>'+t.time+'</em></article>').join("");
+}
+function renderActivityHeatmap(){
+  const host=$("activityHeatmap");if(!host)return;const todayDate=new Date(today()+"T12:00:00"),cells=[];
+  for(let i=27;i>=0;i--){const d=new Date(todayDate);d.setDate(todayDate.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"),seconds=Number(localStorage.getItem(dailyStudyKey(key)))||0,level=seconds===0?0:seconds<900?1:seconds<1800?2:seconds<3600?3:4;cells.push('<span class="heat-cell level-'+level+'" title="'+key+' · '+Math.round(seconds/60)+' study min" aria-label="'+key+', '+Math.round(seconds/60)+' study minutes"></span>');}
+  host.innerHTML=cells.join("");
+}
+
+function refreshApp(){renderUserProfile();renderWeeklyGoals();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();renderBandJourney();renderSmartPlan();renderActivityHeatmap();}
+function init(){applyTheme(localStorage.getItem(THEME_KEY)||"light");if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
 
 
 /* Signature interaction: cursor reveals hidden editorial typography. */

@@ -897,3 +897,114 @@ body{
 @media(prefers-reduced-motion:reduce){
   .passage-card,.panel,.stat-card,.button{transition:none!important}
 }
+
+/* =========================================================
+   DESIGN 3.1 — Final polish, interaction states and responsive
+   ========================================================= */
+:root{
+  --cc-ease:cubic-bezier(.2,.75,.25,1);
+}
+::selection{background:#dce5ff;color:#233d9c}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(75,103,226,.28);
+  outline-offset:2px;
+}
+.topbar{
+  position:relative;
+  gap:16px;
+  padding:0 0 17px;
+}
+.topbar-right{flex-wrap:wrap;justify-content:flex-end}
+.profile-chip{
+  display:inline-flex;align-items:center;min-height:34px;
+  padding:7px 11px;border:1px solid #e5eaf3;border-radius:9px;
+  background:#fff;color:#53627b;font-size:11px;font-weight:700;
+}
+.profile-edit-button{
+  min-height:34px;padding:7px 10px;border:1px solid #e5eaf3;
+  border-radius:9px;background:#fff;color:#64738b;font-size:10px;font-weight:700;
+  transition:all .2s var(--cc-ease);
+}
+.profile-edit-button:hover{border-color:#cbd6fa;color:#3e61dc;background:#f8f9ff}
+.today-chip{border:1px solid #e8edf5;background:#fff}
+.cloud-sync-status{
+  display:inline-flex;align-items:center;min-height:30px;padding:6px 9px;
+  border:1px solid #e6ebf3;border-radius:8px;background:#fff;
+  font-size:9px;font-weight:800;letter-spacing:.06em;color:#71809a;
+}
+.cloud-auth-button{min-height:36px}
+.icon-button{
+  transition:all .2s var(--cc-ease);
+}
+.icon-button:hover{background:#f2f5ff;border-color:#d6dfff;transform:translateY(-1px)}
+.nav-button,.quick-links button,.passage-card,.stat-card,.panel,.button{
+  transition:transform .22s var(--cc-ease),box-shadow .22s var(--cc-ease),border-color .22s var(--cc-ease),background-color .22s var(--cc-ease);
+}
+.nav-button:not(.active):hover{transform:translateX(2px)}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(26,43,78,.075)}
+.panel-heading .soft-pill{white-space:nowrap}
+.goal-fields .button{align-self:end;min-height:41px}
+.goal-field{min-width:0}
+.goal-field input{width:100%;color:#263653}
+.weekly-progress-top strong{display:block;font:800 25px Manrope;color:#243b78;margin-top:4px}
+.weekly-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-top:15px}
+.weekly-days span{
+  display:grid;place-items:center;min-height:31px;border:1px solid #e8edf5;
+  border-radius:8px;background:#fff;color:#8995a8;font-size:10px;font-weight:700;
+}
+.weekly-days span.active{border-color:#dce4ff;background:#eef2ff;color:#3e61dc}
+.reading-workspace-top{align-items:center}
+.reading-workspace-top>div{min-width:0}
+.reading-workspace-top h2{overflow-wrap:anywhere}
+.passage-actions .button{min-height:39px}
+.reading-feedback{border-radius:11px}
+.question-option{cursor:pointer}
+.empty-state{border:1px dashed #e1e7f0;border-radius:12px;background:#fbfcff}
+@media(min-width:1500px){
+  .main-area{padding-left:52px;padding-right:52px}
+  .dashboard-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+  .stat-grid{gap:19px}
+}
+@media(max-width:1050px){
+  .topbar-right{gap:8px}
+  .profile-chip{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cloud-auth-button{white-space:nowrap}
+}
+@media(max-width:760px){
+  .topbar{gap:12px;padding-bottom:13px}
+  .topbar-right{width:100%;justify-content:flex-start;gap:7px}
+  .topbar-right>*{max-width:100%}
+  .profile-chip{max-width:44vw}
+  .today-chip{font-size:9px}
+  .cloud-sync-status{font-size:8px}
+  .cloud-auth-button{font-size:10px;padding:8px 10px}
+  .welcome-banner{gap:8px}
+  .welcome-banner>div:first-child{min-width:0}
+  .stat-card{overflow:hidden}
+  .stat-top>span:first-child{max-width:calc(100% - 42px)}
+  .goals-layout{gap:14px}
+  .goal-fields{gap:10px}
+  .quick-links{grid-template-columns:1fr}
+  .quick-links>button{min-height:66px}
+  .reading-workspace{border-radius:12px}
+}
+@media(max-width:420px){
+  .topbar h1{font-size:23px}
+  .topbar-right{gap:6px}
+  .profile-edit-button{font-size:9px;padding:6px 8px}
+  .cloud-auth-button{font-size:9px}
+  .stat-grid{gap:8px}
+  .stat-card{padding:13px}
+  .stat-card>small{font-size:9px}
+  .panel{padding:14px}
+  .timer-controls{flex-wrap:wrap}
+  .timer-controls .button{flex:1}
+  .timer-presets{gap:5px}
+  .timer-presets button{padding:6px 8px}
+  .checklist{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .nav-button,.quick-links button,.passage-card,.stat-card,.panel,.button,.icon-button{
+    transition:none!important;transform:none!important;
+  }
+}

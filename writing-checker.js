@@ -106,6 +106,7 @@
   }
   function saveDraft(){
     if(!$("wcEssay"))return;
+    if(running&&deadline)remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));
     const draft={taskType:task(),prompt:$("wcPrompt")?.value||"",essay:$("wcEssay").value||"",remaining,mode:setupMode,minutes:setupMinutes,updatedAt:Date.now()};
     try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));if($("wcSaveState"))$("wcSaveState").textContent="Saved locally";if($("wcSavedAt"))$("wcSavedAt").textContent="Draft saved · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}catch{}
   }
@@ -228,7 +229,7 @@
     try{feedback=await requestFeedback(taskType,prompt,essay);label="AI ESTIMATE · "+taskType;}
     catch(error){feedback=localAnalysis(prompt,essay,taskType);label="LOCAL CHECK · AI unavailable";}
     const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),taskType,prompt,essay,wordCount:count,remainingSeconds:remaining,overallBand:feedback.overallBand||null,feedback};
-    const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));
+    const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));localStorage.removeItem(DRAFT_KEY);
     renderResult(feedback,label);renderHistory();
     if($("wcTimerStatus"))$("wcTimerStatus").textContent="Feedback saved locally";
     button.disabled=false;button.textContent="Submit for feedback";

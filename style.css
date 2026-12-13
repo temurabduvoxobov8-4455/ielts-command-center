@@ -2017,3 +2017,37 @@ html[data-theme="dark"] .wc-writing-area,html[data-theme="dark"] .wc-prompt-card
  .wc-radar text{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.wc-criterion-track span{transition:none}}
+
+
+/* WRITING CHECKER · Stage 7: annotated response and phrase explanations */
+.wc-annotation-section{position:relative}
+.wc-annotation-filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.wc-annotation-filter{min-height:34px;padding:7px 12px;border:1px solid var(--ui-line);border-radius:999px;background:var(--ui-surface);color:var(--ui-muted);font:700 10px 'DM Sans',sans-serif;cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.wc-annotation-filter:hover,.wc-annotation-filter.is-active{border-color:var(--ui-primary);background:var(--ui-primary-soft);color:var(--ui-primary)}
+.wc-annotation-filter:focus-visible,.wc-annotation-mark:focus-visible,.wc-annotation-close:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+.wc-annotation-reader{padding:clamp(17px,3vw,28px);background:var(--ui-surface-raised);line-height:1.9}
+.wc-annotated-text{margin:0;color:var(--ui-ink);font:400 15px/1.95 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.wc-annotation-mark{display:inline;padding:1px 2px;border:0;border-bottom:2px solid currentColor;border-radius:3px;background:var(--ui-primary-soft);color:var(--ui-primary);font:inherit;line-height:inherit;text-align:inherit;cursor:pointer;overflow-wrap:anywhere}
+.wc-annotation-grammar{background:var(--ui-danger-soft);color:var(--ui-danger)}
+.wc-annotation-vocabulary{background:var(--ui-primary-soft);color:var(--ui-primary)}
+.wc-annotation-cohesion{background:var(--ui-warning-soft);color:var(--ui-warning)}
+.wc-annotation-strength{background:var(--ui-success-soft);color:var(--ui-success)}
+.wc-annotation-mark[hidden]{display:none}
+.wc-annotation-empty{margin:0;padding:18px;color:var(--ui-muted);font-size:12px;line-height:1.65}
+.wc-annotation-popover{position:relative;z-index:5;display:grid;gap:10px;margin-top:12px;padding:17px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-lg);background:var(--ui-surface);box-shadow:var(--ui-shadow-md);color:var(--ui-ink)}
+.wc-annotation-popover[hidden]{display:none!important}
+.wc-annotation-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wc-annotation-category{color:var(--ui-primary);font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.07em}
+.wc-annotation-close{min-height:32px;padding:6px 10px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-sm);background:var(--ui-canvas);color:var(--ui-muted);font-size:10px;font-weight:750;cursor:pointer}
+.wc-annotation-quote{margin:0;color:var(--ui-ink);font-size:13px;font-weight:800;line-height:1.6}
+.wc-annotation-explanation{margin:0;color:var(--ui-muted);font-size:12px;line-height:1.7}
+.wc-annotation-suggestion{padding:11px 13px;border-radius:var(--ui-radius-md);background:var(--ui-primary-soft)}
+.wc-annotation-suggestion[hidden]{display:none}
+.wc-annotation-suggestion strong{color:var(--ui-primary);font-size:10px}
+.wc-annotation-suggestion p{margin:5px 0 0;color:var(--ui-ink);font-size:12px;line-height:1.65}
+@media(max-width:600px){
+ .wc-annotated-text{font-size:14px;line-height:1.9}
+ .wc-annotation-filter{min-height:38px;padding:8px 11px}
+ .wc-annotation-popover{position:fixed;left:10px;right:10px;bottom:10px;z-index:50;max-height:min(55vh,420px);overflow:auto;margin:0;padding:18px;border-radius:20px;box-shadow:var(--ui-shadow-lg)}
+}
+@media(prefers-reduced-motion:reduce){.wc-annotation-filter{transition:none}}

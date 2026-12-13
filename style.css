@@ -2149,3 +2149,42 @@ html[data-theme="dark"] .wc-writing-area,html[data-theme="dark"] .wc-prompt-card
  .wc-history-trend-card,.wc-history-compare-panel{padding:11px}
  .wc-compare-head strong{font-size:15px}
 }
+
+
+/* Writing Checker · Stage 10: settings and connection diagnostics */
+.wc-settings-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.wc-settings-inline-note{font-size:10px;color:var(--ui-muted);margin:8px 0 0}
+.wc-settings-backdrop[hidden]{display:none!important}
+.wc-settings-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,.56);backdrop-filter:blur(5px);display:grid;place-items:center;padding:20px}
+.wc-settings-dialog{width:min(620px,100%);max-height:min(88vh,820px);overflow:auto;background:var(--ui-surface);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:var(--ui-radius-xl,22px);box-shadow:var(--ui-shadow-lg);padding:clamp(18px,3vw,28px);overscroll-behavior:contain}
+.wc-settings-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.wc-settings-header h3{font:700 22px Manrope,sans-serif;margin:5px 0 0;color:var(--ui-ink)}
+.wc-settings-description{font-size:12px;color:var(--ui-muted);line-height:1.6;margin:10px 0 18px}
+.wc-settings-group{border:1px solid var(--ui-line);border-radius:var(--ui-radius-lg,16px);padding:15px;background:var(--ui-surface-raised)}
+.wc-settings-group .ui-field{margin:0}
+.wc-settings-status{font-size:11px;line-height:1.55;color:var(--ui-muted);margin:12px 0 0;overflow-wrap:anywhere}
+.wc-settings-status.is-good{color:var(--ui-success)}
+.wc-settings-status.is-bad{color:var(--ui-danger)}
+.wc-settings-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.wc-settings-checks>div{border:1px solid var(--ui-line);border-radius:12px;padding:12px;background:var(--ui-surface-raised);min-width:0}
+.wc-settings-checks strong,.wc-settings-checks span{display:block}
+.wc-settings-checks strong{font-size:10px;color:var(--ui-muted)}
+.wc-settings-checks span{font-size:12px;font-weight:800;color:var(--ui-ink);margin-top:5px;overflow-wrap:anywhere}
+.wc-settings-checks span.is-good{color:var(--ui-success)}
+.wc-settings-checks span.is-bad{color:var(--ui-danger)}
+.wc-settings-privacy{border-top:1px solid var(--ui-line);padding-top:14px;margin-top:14px}
+.wc-settings-privacy>strong{font-size:12px;color:var(--ui-ink)}
+.wc-settings-privacy p{font-size:11px;line-height:1.65;color:var(--ui-muted);margin:7px 0 0}
+.wc-settings-footer{display:flex;justify-content:flex-end;margin-top:18px}
+body.wc-settings-open{overflow:hidden}
+.wc-settings-dialog :focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+@media(max-width:520px){
+ .wc-settings-backdrop{padding:10px;align-items:end}
+ .wc-settings-dialog{max-height:92vh;border-radius:20px 20px 12px 12px;padding:17px}
+ .wc-settings-checks{grid-template-columns:1fr}
+ .wc-settings-actions{display:grid;grid-template-columns:1fr}
+ .wc-settings-actions .button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ .wc-settings-backdrop{backdrop-filter:none}
+}

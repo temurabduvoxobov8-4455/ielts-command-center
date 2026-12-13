@@ -1937,3 +1937,16 @@ html[data-theme="dark"] .wc-writing-area,html[data-theme="dark"] .wc-prompt-card
 .wc-timer-ring strong{position:relative;z-index:1;font:800 18px Manrope,sans-serif;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--ui-ink)}
 .wc-sticky-timer{justify-items:center;text-align:center}
 @media(max-width:650px){.wc-timer-ring{width:60px;height:60px}.wc-timer-ring strong{font-size:16px}}
+
+
+/* Stage 2 — live Writing Checker component integration */
+.wc-setup-task.ui-interactive,.wc-setup-mode.ui-interactive{will-change:transform}
+.wc-setup-task.ui-interactive:focus-visible,.wc-setup-mode.ui-interactive:focus-visible{outline:3px solid var(--ui-focus);outline-offset:3px}
+.wc-history-item.ui-card{padding:12px}
+.wc-history-item.ui-card>div{min-width:0}
+.wc-history-item.ui-card button{flex:none}
+.wc-support-grid>.panel.ui-card{min-width:0}
+.wc-results-panel>.ui-empty{margin-top:14px}
+@media(prefers-reduced-motion:reduce){
+  .wc-setup-task.ui-interactive,.wc-setup-mode.ui-interactive{will-change:auto}
+}

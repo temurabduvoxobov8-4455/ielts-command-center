@@ -1,7 +1,7 @@
 const ALLOWED_ORIGINS = new Set(["https://temurabduvoxobov8-4455.github.io","http://localhost:5500","http://127.0.0.1:5500"]);
 const corsHeaders = origin => ({
   "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://temurabduvoxobov8-4455.github.io",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
   "Vary": "Origin"
 });
@@ -11,7 +11,8 @@ export default {
     const origin=request.headers.get("Origin")||"",cors=corsHeaders(origin);
     if(request.method==="OPTIONS")return new Response(null,{status:204,headers:cors});
     if(!ALLOWED_ORIGINS.has(origin))return json({error:"Origin not allowed."},403,cors);
-    if(request.method!=="POST")return json({error:"Use POST."},405,cors);
+    if(request.method==="GET")return json({ok:true,service:"IELTS Writing Checker Worker",status:"online"},200,cors);
+    if(request.method!=="POST")return json({error:"Use GET for health checks or POST for feedback."},405,cors);
     if(!env.ANTHROPIC_API_KEY)return json({error:"Worker secret ANTHROPIC_API_KEY is not configured."},503,cors);
     let input;try{input=await request.json();}catch{return json({error:"Request body must be valid JSON."},400,cors);}
     const taskType=String(input.taskType||"").slice(0,80),prompt=String(input.prompt||"").slice(0,5000),essay=String(input.essay||"").trim();

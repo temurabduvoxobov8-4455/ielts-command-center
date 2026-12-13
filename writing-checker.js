@@ -579,6 +579,10 @@
     $("wcResetTimer").addEventListener("click",()=>{if(confirm("Reset the writing timer?"))resetTimer();});
     $("wcSubmit").addEventListener("click",()=>submit());
     window.addEventListener("online",updateOfflineBanner);window.addEventListener("offline",updateOfflineBanner);updateOfflineBanner();
+    $("wcHistoryTaskFilter")?.addEventListener("change",renderHistory);
+    $("wcHistorySort")?.addEventListener("change",renderHistory);
+    $("wcHistorySearch")?.addEventListener("input",renderHistory);
+    $("wcCompareClear")?.addEventListener("click",()=>{compareIds=[];renderHistory();});
     $("wcSaveEndpoint").addEventListener("click",()=>{
       const value=$("wcEndpoint").value.trim();
       if(value){try{const parsed=new URL(value);if(parsed.protocol!=="https:")throw new Error();}catch{alert("Please enter a valid HTTPS Worker URL.");return;}}

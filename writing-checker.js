@@ -9,16 +9,87 @@
   const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallback;}catch{return fallback;}};
   const words=text=>String(text||"").trim().match(/\S+/g)||[];
   let remaining=2400,timer=null,running=false;
+  let setupTaskType="Task 2 — Essay",setupMode="timed",setupMinutes=40;
+  const promptBank={
+    "Task 2 — Essay":{
+      Education:["Some people believe that schools should teach practical skills such as cooking and financial management. To what extent do you agree or disagree?","Some people think that university education should be free for everyone. Discuss both views and give your own opinion."],
+      Technology:["Technology has changed the way people communicate. Do the advantages of this development outweigh the disadvantages?","Some people believe that artificial intelligence will make many jobs unnecessary. To what extent do you agree or disagree?"],
+      Environment:["Some people think that individuals can do little to improve the environment and that only governments and large companies can make a difference. Discuss both views and give your opinion.","Many cities are becoming increasingly polluted. What are the causes of this problem, and what measures can be taken to address it?"],
+      Society:["In many countries, people are moving from rural areas to cities. What problems does this cause, and how can these problems be solved?","Some people believe that community service should be a compulsory part of school education. To what extent do you agree or disagree?"],
+      Health:["Some people believe that governments should be responsible for promoting healthy lifestyles. Others think this is a personal responsibility. Discuss both views and give your opinion.","Many people now spend less time doing physical activity. What are the reasons for this, and what can be done to encourage people to exercise?"],
+      Work:["Some people prefer working for a large company, while others prefer working for a small business. Discuss both views and give your opinion.","Working from home is becoming more common. Do the advantages outweigh the disadvantages?"]
+    },
+    "Task 1 — Academic":{
+      Education:["The chart below shows the percentage of students choosing five different university subjects in 2010 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."],
+      Technology:["The line graph below compares the number of households with internet access in four countries between 2005 and 2025. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."],
+      Environment:["The bar chart below shows the amount of household waste recycled in five cities in 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."],
+      Society:["The table below compares the average age and household size in six countries. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."],
+      Health:["The chart below illustrates changes in the number of people using three types of healthcare services between 2012 and 2022. Summarise the information by selecting and reporting the main features, and make comparisons where relevant."],
+      Work:["The diagram below shows the stages involved in producing and delivering a manufactured product. Summarise the information by selecting and reporting the main features."]
+    },
+    "Task 1 — General Training":{
+      Education:["You recently attended a training course that you found useful. Write a letter to a friend describing the course, explaining what you learned and recommending whether they should attend."],
+      Technology:["You recently bought a piece of electronic equipment that does not work properly. Write a letter to the shop manager explaining the problem and saying what you would like them to do."],
+      Environment:["Your local park has become dirty and poorly maintained. Write a letter to the local council describing the problem and suggesting improvements."],
+      Society:["You are moving to a new neighbourhood. Write a letter to a neighbour introducing yourself and asking for information about the area."],
+      Health:["You were unable to attend an appointment because you were ill. Write a letter to the clinic explaining the situation and asking to arrange another appointment."],
+      Work:["You would like to apply for a part-time job. Write a letter to the manager explaining why you are interested and describing your relevant experience."]
+    }
+  };
+
   const task=()=>$("wcTaskType")?.value||"Task 2 — Essay";
   const endpoint=()=>String(localStorage.getItem(ENDPOINT_KEY)||"").trim();
   const formatTime=seconds=>String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
   const history=()=>read(HISTORY_KEY,[]);
+
+  function setSetupTask(value){
+    setupTaskType=value;setupMinutes=value.startsWith("Task 1")?20:40;
+    document.querySelectorAll("[data-wc-task]").forEach(button=>{
+      const active=button.dataset.wcTask===value;
+      button.classList.toggle("is-selected",active);button.setAttribute("aria-pressed",String(active));
+    });
+    if($("wcSetupVisualWrap"))$("wcSetupVisualWrap").hidden=value!=="Task 1 — Academic";
+    updateSetupControls();
+  }
+  function setSetupMode(value){
+    setupMode=value;
+    document.querySelectorAll("[data-wc-mode]").forEach(button=>{
+      const active=button.dataset.wcMode===value;
+      button.classList.toggle("is-selected",active);button.setAttribute("aria-pressed",String(active));
+    });
+    updateSetupControls();
+  }
+  function updateSetupControls(){
+    if($("wcSetupMinutes"))$("wcSetupMinutes").textContent=setupMinutes+" min";
+    if($("wcSetupDuration"))$("wcSetupDuration").hidden=setupMode!=="timed";
+  }
+  function randomSetupPrompt(){
+    const category=$("wcSetupCategory")?.value||"All",pool=promptBank[setupTaskType]||{};
+    const categories=category==="All"?Object.keys(pool):[category];
+    const options=categories.flatMap(key=>(pool[key]||[]).map(prompt=>({category:key,prompt})));
+    if(!options.length)return;
+    const choice=options[Math.floor(Math.random()*options.length)];
+    $("wcSetupPrompt").value=choice.prompt;$("wcSetupCategory").value=choice.category;
+    if($("wcSetupVisual"))$("wcSetupVisual").value="";
+  }
+  function startWritingSetup(){
+    const prompt=$("wcSetupPrompt")?.value.trim()||"",visual=$("wcSetupVisual")?.value.trim()||"";
+    $("wcTaskType").value=setupTaskType;
+    $("wcPrompt").value=prompt+(visual?"\\n\\nVisual description: "+visual:"");
+    remaining=setupMinutes*60;stopTimer("Timer ready");
+    if($("wcTimerStatus"))$("wcTimerStatus").textContent=setupMode==="timed"?"Timed session ready":"Untimed practice";
+    if($("wcClock"))$("wcClock").textContent=setupMode==="timed"?formatTime(remaining):"UNTIMED";
+    if($("wcStartTimer"))$("wcStartTimer").hidden=setupMode!=="timed";
+    if($("wcResetTimer"))$("wcResetTimer").hidden=setupMode!=="timed";
+    $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;updateCounter();
+    $("wcEssay")?.focus();$("wcWorkspace")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
   function updateCounter(){
     const count=words($("wcEssay")?.value).length;
     if($("wcWordCount"))$("wcWordCount").textContent=count+" words";
     const taskOne=task().startsWith("Task 1");
     if($("wcTargetWords"))$("wcTargetWords").textContent=taskOne?"Task 1 target: 150+ words":"Task 2 target: 250+ words";
-    if($("wcClock"))$("wcClock").textContent=formatTime(remaining);
+    if($("wcClock"))$("wcClock").textContent=setupMode==="timed"?formatTime(remaining):"UNTIMED";
   }
   function stopTimer(message){
     if(timer)clearInterval(timer);timer=null;running=false;
@@ -138,7 +209,7 @@
   function taskTypeSafe(){return String(task()).slice(0,80);}
   function init(){
     if(!$("wcEssay"))return;
-    $("wcEssay").addEventListener("input",updateCounter);
+    $("wcEssay").addEventListener("input",updateCounter);\n    document.querySelectorAll("[data-wc-task]").forEach(button=>button.addEventListener("click",()=>setSetupTask(button.dataset.wcTask)));\n    document.querySelectorAll("[data-wc-mode]").forEach(button=>button.addEventListener("click",()=>setSetupMode(button.dataset.wcMode)));\n    $("wcRandomPrompt")?.addEventListener("click",randomSetupPrompt);\n    $("wcTimeMinus")?.addEventListener("click",()=>{setupMinutes=Math.max(5,setupMinutes-5);updateSetupControls();});\n    $("wcTimePlus")?.addEventListener("click",()=>{setupMinutes=Math.min(120,setupMinutes+5);updateSetupControls();});\n    $("wcStartWriting")?.addEventListener("click",startWritingSetup);
     $("wcTaskType").addEventListener("change",resetTimer);
     $("wcStartTimer").addEventListener("click",()=>running?stopTimer("Timer paused"):startTimer());
     $("wcResetTimer").addEventListener("click",resetTimer);
@@ -148,7 +219,7 @@
       if(value){try{const parsed=new URL(value);if(parsed.protocol!=="https:")throw new Error();}catch{alert("Please enter a valid HTTPS Worker URL.");return;}}
       localStorage.setItem(ENDPOINT_KEY,value);setConnection();
     });
-    updateCounter();setConnection();renderHistory();
+    setSetupTask(setupTaskType);setSetupMode(setupMode);updateSetupControls();\n    updateCounter();setConnection();renderHistory();
   }
   document.addEventListener("DOMContentLoaded",init);
 })();

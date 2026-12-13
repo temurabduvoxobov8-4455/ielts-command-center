@@ -47,12 +47,26 @@
     const signIn=document.getElementById("googleSignInButton");
     if(signIn)signIn.textContent=user?"Sign out":"Continue with Google";
     const note=document.getElementById("authSetupMessage");
-    if(note)note.textContent=!configured()?"Setup required: add your Firebase web configuration to firebase-config.js.":user?"Signed in as "+(user.email||"Google user")+".":"Google sign-in is ready. App Check can be added later.";
+    if(note)note.textContent=!configured()?"Firebase is not configured yet. Your progress is saved in this browser (local storage).":user?"Signed in as "+(user.email||"Google user")+".":"Google sign-in is ready. App Check can be added later.";
+  };
+  window.migrateLocalToCloud=async()=>{
+    if(!user||!db){const note=document.getElementById("authSetupMessage");if(note)note.textContent="Sign in to Google first. Your local data remains safe in this browser.";return;}
+    const button=document.getElementById("migrateCloudButton");if(button){button.disabled=true;button.textContent="Migrating…";}
+    try{
+      const ref=db.collection("users").doc(user.uid),existing=await ref.get();
+      const cloudData=existing.exists&&existing.data().data?existing.data().data:{};
+      const merged={...cloudData,...snapshot()};
+      await ref.set({data:merged,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      applyingCloud=true;Object.keys(merged).forEach(key=>{if(typeof merged[key]==="string")localStorage.setItem(key,merged[key]);});applyingCloud=false;
+      setStatus("CLOUD SAVED","connected");
+      const note=document.getElementById("authSetupMessage");if(note)note.textContent="Migration complete. Local values were kept where both copies contained the same key.";
+    }catch(err){applyingCloud=false;reportCloudError(err,"Local-to-cloud migration failed:");}
+    finally{if(button){button.disabled=false;button.textContent="Migrate local data to cloud";}}
   };
   window.openCloudAuth=()=>{const m=document.getElementById("cloudAuthModal");if(m){m.classList.add("open");m.setAttribute("aria-hidden","false");}};
   window.closeCloudAuth=()=>{const m=document.getElementById("cloudAuthModal");if(m){m.classList.remove("open");m.setAttribute("aria-hidden","true");}};
   window.signInWithGoogle=async()=>{
-    if(!configured()){setStatus("SETUP REQUIRED","");window.openCloudAuth();return;}
+    if(!configured()){setStatus("LOCAL SAVE","");const note=document.getElementById("authSetupMessage");if(note)note.textContent="Firebase is not configured yet. Your progress is being saved in this browser (local storage).";window.openCloudAuth();return;}
     try{
       if(user){await auth.signOut();return;}
       const provider=new firebase.auth.GoogleAuthProvider();

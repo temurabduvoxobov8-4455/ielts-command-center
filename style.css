@@ -1950,3 +1950,22 @@ html[data-theme="dark"] .wc-writing-area,html[data-theme="dark"] .wc-prompt-card
 @media(prefers-reduced-motion:reduce){
   .wc-setup-task.ui-interactive,.wc-setup-mode.ui-interactive{will-change:auto}
 }
+
+/* WRITING CHECKER · Stage 5: loading, error and offline states */
+.wc-offline-banner{margin:0 0 14px}
+.wc-feedback-state{display:flex;flex-direction:column;gap:9px;margin:0 0 14px;padding:16px 18px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-surface);color:var(--ui-ink)}
+.wc-feedback-state[hidden],.wc-offline-banner[hidden]{display:none}
+.wc-feedback-state>strong{font:800 13px Manrope,sans-serif}
+.wc-feedback-state p{margin:0;color:var(--ui-muted);font-size:11px;line-height:1.6}
+.wc-feedback-state.is-loading{border-color:var(--ui-primary);background:var(--ui-primary-soft)}
+.wc-feedback-state.is-error{border-color:var(--ui-danger);background:var(--ui-danger-soft)}
+.wc-feedback-state.is-info{background:var(--ui-canvas)}
+.wc-feedback-skeleton{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:3px 0}
+.wc-feedback-skeleton span{height:42px;border-radius:var(--ui-radius-sm);background:linear-gradient(90deg,var(--ui-line) 25%,var(--ui-surface) 50%,var(--ui-line) 75%);background-size:200% 100%;animation:wc-feedback-shimmer 1.35s ease-in-out infinite}
+.wc-feedback-skeleton span:nth-child(3){grid-column:1/-1;height:58px}
+.wc-feedback-skeleton span:nth-child(4){grid-column:1/-1;width:72%;height:12px}
+.wc-feedback-state-actions{display:flex;gap:8px;flex-wrap:wrap}
+.wc-feedback-cancel{align-self:flex-start}
+@keyframes wc-feedback-shimmer{to{background-position:-200% 0}}
+@media(max-width:600px){.wc-feedback-state{padding:13px}.wc-feedback-state-actions>*{flex:1}}
+@media(prefers-reduced-motion:reduce){.wc-feedback-skeleton span{animation:none;background:var(--ui-line)}}

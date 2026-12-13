@@ -208,12 +208,86 @@
     }
     const hero='<section class="wc-review-hero"><div class="wc-review-hero-copy"><span class="ui-kicker">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Your writing overview")+'</h3><p>'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p><div class="wc-review-target"><span class="ui-chip '+(delta!==null&&delta>=0?"ui-chip-success":"ui-chip-primary")+'">'+safe(local?"No official band estimate":targetText)+'</span></div></div><div class="wc-review-score"><div class="wc-ring wc-review-ring" style="--wc-ring-value:'+ring+'"><strong>'+(overall===null?"—":overall.toFixed(1))+'</strong><span>'+(local?"NO BAND":"OVERALL")+'</span></div><span class="wc-band '+bandClass+'">'+(overall===null?"Diagnostic":"Band "+overall.toFixed(1))+'</span></div></section>';
     host.innerHTML=hero+'<section class="wc-review-section"><div class="wc-review-section-heading"><div><span class="ui-kicker">IELTS ASSESSMENT</span><h4>Four assessment criteria</h4></div><span class="ui-chip">0–9 SCALE</span></div><div class="wc-criteria-grid">'+cards+'</div></section><section class="wc-review-section"><div class="wc-review-section-heading"><div><span class="ui-kicker">PERFORMANCE PROFILE</span><h4>Criterion comparison</h4></div></div><div class="wc-review-chart-card ui-card">'+chart+'</div></section>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
+    renderAnnotatedResponse(host,data);
+  }
+
+  function renderAnnotatedResponse(host,data){
+    const essay=String(lastSubmission?.essay||$("wcEssay")?.value||"");
+    const raw=Array.isArray(data.annotations)?data.annotations.slice(0,80):[];
+    const allowed=new Set(["grammar","vocabulary","cohesion","strength"]);
+    const normalised=[];
+    for(const item of raw){
+      if(!item||typeof item!=="object")continue;
+      const category=String(item.category||item.type||"").toLowerCase();
+      const quote=String(item.quote||item.text||item.original||item.sentence||"").trim();
+      if(!allowed.has(category)||!quote||quote.length>500)continue;
+      let start=Number.isInteger(item.start)?item.start:-1;
+      let end=Number.isInteger(item.end)?item.end:-1;
+      if(start<0||end<=start||end>essay.length||essay.slice(start,end)!==quote){
+        start=essay.indexOf(quote);
+        if(start<0)continue;
+        end=start+quote.length;
+      }
+      if(normalised.some(entry=>start<entry.end&&end>entry.start))continue;
+      normalised.push({category,quote,start,end,explanation:String(item.explanation||item.reason||"Review this part of your response.").slice(0,1200),suggestion:String(item.suggestion||item.replacement||item.revision||"").slice(0,800)});
+    }
+    normalised.sort((a,b)=>a.start-b.start);
+    const section=document.createElement("section");section.className="wc-annotation-section wc-review-section";
+    const heading=document.createElement("div");heading.className="wc-review-section-heading";
+    const headingCopy=document.createElement("div");
+    const kicker=document.createElement("span");kicker.className="ui-kicker";kicker.textContent="LINE-BY-LINE REVIEW";
+    const title=document.createElement("h4");title.textContent="Annotated response";headingCopy.append(kicker,title);
+    const count=document.createElement("span");count.className="ui-chip";count.textContent=normalised.length+" notes";heading.append(headingCopy,count);section.append(heading);
+    const filters=document.createElement("div");filters.className="wc-annotation-filters";filters.setAttribute("role","group");filters.setAttribute("aria-label","Filter annotations");
+    const categories=[["all","All"],["grammar","Grammar"],["vocabulary","Vocabulary"],["cohesion","Cohesion"],["strength","Strengths"]];
+    let activeFilter="all";
+    const reader=document.createElement("div");reader.className="wc-annotation-reader ui-card";
+    const paragraph=document.createElement("p");paragraph.className="wc-annotated-text";paragraph.setAttribute("aria-label","Your submitted response with selectable feedback annotations");
+    const detail=document.createElement("div");detail.className="wc-annotation-popover";detail.hidden=true;detail.setAttribute("role","dialog");detail.setAttribute("aria-modal","false");
+    const detailTop=document.createElement("div");detailTop.className="wc-annotation-detail-top";
+    const detailCategory=document.createElement("span");detailCategory.className="wc-annotation-category";
+    const close=document.createElement("button");close.type="button";close.className="wc-annotation-close";close.textContent="Close";close.setAttribute("aria-label","Close annotation explanation");
+    detailTop.append(detailCategory,close);
+    const quoteNode=document.createElement("p");quoteNode.className="wc-annotation-quote";
+    const explanation=document.createElement("p");explanation.className="wc-annotation-explanation";
+    const suggestion=document.createElement("div");suggestion.className="wc-annotation-suggestion";
+    detail.append(detailTop,quoteNode,explanation,suggestion);
+    const marks=[];
+    function showDetail(entry,button){
+      detailCategory.textContent=entry.category.charAt(0).toUpperCase()+entry.category.slice(1);
+      quoteNode.textContent="“"+entry.quote+"”";explanation.textContent=entry.explanation;
+      suggestion.replaceChildren();
+      if(entry.suggestion){const label=document.createElement("strong");label.textContent="Possible improvement";const copy=document.createElement("p");copy.textContent=entry.suggestion;suggestion.append(label,copy);suggestion.hidden=false;}else suggestion.hidden=true;
+      detail.hidden=false;marks.forEach(mark=>mark.setAttribute("aria-expanded",String(mark===button)));
+      close.focus();
+    }
+    close.addEventListener("click",()=>{detail.hidden=true;marks.forEach(mark=>mark.setAttribute("aria-expanded","false"));});
+    function applyFilter(category){
+      activeFilter=category;
+      filters.querySelectorAll("button").forEach(button=>{const active=button.dataset.filter===category;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+      marks.forEach(mark=>{mark.hidden=category!=="all"&&mark.dataset.category!==category;});
+      if(detail.hidden===false&&!marks.some(mark=>!mark.hidden&&mark.getAttribute("aria-expanded")==="true"))detail.hidden=true;
+    }
+    categories.forEach(([key,label])=>{const button=document.createElement("button");button.type="button";button.className="wc-annotation-filter";button.dataset.filter=key;button.textContent=label;button.setAttribute("aria-pressed",String(key==="all"));button.addEventListener("click",()=>applyFilter(key));filters.append(button);});
+    let cursor=0;
+    normalised.forEach((entry,index)=>{
+      if(entry.start>cursor)paragraph.append(document.createTextNode(essay.slice(cursor,entry.start)));
+      const mark=document.createElement("button");mark.type="button";mark.className="wc-annotation-mark wc-annotation-"+entry.category;mark.dataset.category=entry.category;mark.textContent=entry.quote;mark.setAttribute("aria-label",entry.category+" feedback: "+entry.quote);mark.setAttribute("aria-expanded","false");mark.addEventListener("click",()=>showDetail(entry,mark));
+      marks.push(mark);paragraph.append(mark);cursor=entry.end;
+    });
+    if(cursor<essay.length)paragraph.append(document.createTextNode(essay.slice(cursor)));
+    if(!essay){const empty=document.createElement("p");empty.className="wc-annotation-empty";empty.textContent="The submitted essay text is not available for annotation.";reader.append(empty);}
+    else if(!normalised.length){const empty=document.createElement("p");empty.className="wc-annotation-empty";empty.textContent="No phrase-level annotations were returned for this response. Use the criterion feedback and revision priorities above.";reader.append(empty);}
+    else reader.append(paragraph);
+    section.append(filters,reader,detail);host.append(section);
+    applyFilter(activeFilter);
   }
     function validateFeedback(data){
     if(!data||typeof data!=="object"||!data.criteria)throw new Error("The AI response did not contain criterion scores.");
     const keys=["taskResponse","coherenceCohesion","lexicalResource","grammaticalAccuracy"];
     for(const key of keys){const value=Number(data.criteria[key]);if(!Number.isFinite(value)||value<0||value>9)throw new Error("The AI response contained an invalid criterion score.");}
     const overall=Number(data.overallBand);if(!Number.isFinite(overall)||overall<0||overall>9)throw new Error("The AI response contained an invalid overall estimate.");
+    if(data.annotations!==undefined&&!Array.isArray(data.annotations))data.annotations=[];
     return data;
   }
   let feedbackController=null,feedbackProgressTimer=null,lastSubmission=null;

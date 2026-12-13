@@ -152,18 +152,73 @@
     }
     if($("wcEndpoint")&&document.activeElement!==$("wcEndpoint"))$("wcEndpoint").value=endpoint();
   }
+  let compareIds=[];
+  const historyDate=item=>{const date=new Date(item.createdAt||0);return Number.isNaN(date.getTime())?"Unknown date":date.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
+  const historyScore=item=>item.feedback?.source==="local"?null:Number.isFinite(Number(item.overallBand))?Number(item.overallBand):null;
   function renderHistory(){
     const host=$("wcHistory");if(!host)return;
-    const items=history();
-    if($("wcHistoryCount"))$("wcHistoryCount").textContent=items.length+" saved";
-    host.innerHTML=items.length?items.slice(0,8).map(item=>'<div class="wc-history-item ui-card ui-card-muted"><div><strong>'+safe(item.taskType)+'</strong><small>'+safe(new Date(item.createdAt).toLocaleDateString())+' · '+safe(item.wordCount)+' words · '+safe(item.overallBand?"Band "+item.overallBand:"Not scored")+'</small></div><button type="button" data-wc-open="'+safe(item.id)+'">OPEN</button></div>').join(""):'<div class="ui-empty"><strong>No submissions yet</strong><p>Your saved writing attempts will appear here.</p></div>';
+    const all=history().filter(item=>item&&item.id!==undefined);
+    const filter=$("wcHistoryTaskFilter")?.value||"All";
+    const search=($("wcHistorySearch")?.value||"").trim().toLowerCase();
+    const sort=$("wcHistorySort")?.value||"newest";
+    let items=all.filter(item=>(filter==="All"||item.taskType===filter)&&(!search||[item.taskType,item.prompt,item.essay].join(" ").toLowerCase().includes(search)));
+    items.sort((a,b)=>sort==="oldest"?new Date(a.createdAt)-new Date(b.createdAt):sort==="highest"?((historyScore(b)??-1)-(historyScore(a)??-1)):new Date(b.createdAt)-new Date(a.createdAt));
+    if($("wcHistoryCount"))$("wcHistoryCount").textContent=all.length+" saved";
+    if($("wcHistoryVisibleCount"))$("wcHistoryVisibleCount").textContent=items.length+" shown";
+    if($("wcHistorySummary"))$("wcHistorySummary").textContent=all.length?all.length+" saved attempts · up to 40 kept on this device":"Your saved writing attempts will appear here.";
+    host.innerHTML=items.length?items.map(item=>{
+      const score=historyScore(item),selected=compareIds.includes(String(item.id));
+      return '<article class="wc-history-item ui-card ui-card-muted"><div class="wc-history-main"><strong>'+safe(item.taskType||"Writing task")+'</strong><small>'+safe(historyDate(item))+' · '+safe(item.wordCount??0)+' words · '+(score===null?'<span class="wc-unscored">Not scored</span>':'<b class="wc-history-band">Band '+score.toFixed(1)+'</b>')+'</small><p>'+safe(String(item.prompt||"No prompt saved").slice(0,135))+'</p></div><div class="wc-history-actions"><label class="wc-compare-pick"><input type="checkbox" data-wc-compare="'+safe(item.id)+'" '+(selected?'checked':'')+' aria-label="Select this attempt for comparison"><span>Compare</span></label><button type="button" data-wc-open="'+safe(item.id)+'">OPEN</button><button type="button" class="wc-history-delete" data-wc-delete="'+safe(item.id)+'" aria-label="Delete this attempt">DELETE</button></div></article>';
+    }).join(""):'<div class="ui-empty"><strong>'+(all.length?"No matching submissions":"No submissions yet")+'</strong><p>'+(all.length?"Try another filter or search term.":"Your saved writing attempts will appear here.")+'</p></div>';
     host.querySelectorAll("[data-wc-open]").forEach(button=>button.addEventListener("click",()=>openHistory(button.dataset.wcOpen)));
+    host.querySelectorAll("[data-wc-delete]").forEach(button=>button.addEventListener("click",()=>deleteHistory(button.dataset.wcDelete)));
+    host.querySelectorAll("[data-wc-compare]").forEach(input=>input.addEventListener("change",()=>toggleHistoryCompare(input.dataset.wcCompare,input.checked)));
+    renderHistoryTrend(all);
+    renderHistoryComparison(all);
+  }
+  function toggleHistoryCompare(id,checked){
+    id=String(id);
+    if(checked){if(compareIds.length>=2){alert("Select no more than two attempts.");renderHistory();return;}if(!compareIds.includes(id))compareIds.push(id);}
+    else compareIds=compareIds.filter(value=>value!==id);
+    renderHistoryComparison(history());
+  }
+  function deleteHistory(id){
+    if(!confirm("Delete this saved writing attempt? This cannot be undone."))return;
+    localStorage.setItem(HISTORY_KEY,JSON.stringify(history().filter(item=>String(item.id)!==String(id))));
+    compareIds=compareIds.filter(value=>value!==String(id));renderHistory();
   }
   function openHistory(id){
-    const item=history().find(x=>x.id===id);if(!item)return;
-    $("wcTaskType").value=item.taskType;$("wcPrompt").value=item.prompt||"";$("wcEssay").value=item.essay||"";
+    const item=history().find(x=>String(x.id)===String(id));if(!item)return;
+    $("wcTaskType").value=item.taskType||"Task 2 — Essay";$("wcPrompt").value=item.prompt||"";$("wcEssay").value=item.essay||"";
+    $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;
+    if($("wcActiveTask"))$("wcActiveTask").textContent=String(item.taskType||"Writing task").replace(" — "," · ");
     updateCounter();renderResult(item.feedback,item.feedback?"Saved AI estimate":"Saved draft");
     $("wcResults")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function renderHistoryTrend(items){
+    const host=$("wcHistoryTrend");if(!host)return;
+    const scored=items.filter(item=>historyScore(item)!==null).slice(0,12).reverse();
+    if(scored.length<2){host.innerHTML='<div class="wc-history-chart-empty">Save at least two AI-scored attempts to see your Writing band trend.</div>';if($("wcHistoryTrendCaption"))$("wcHistoryTrendCaption").textContent=scored.length?"1 scored attempt":"No scored attempts yet";return;}
+    const values=scored.map(historyScore),w=520,h=132,p=18,min=0,max=9,step=(w-p*2)/(values.length-1);
+    const points=values.map((v,i)=>({x:p+i*step,y:h-p-(v/9)*(h-p*2)}));
+    const path=points.map((pt,i)=>(i?"L":"M")+pt.x.toFixed(1)+" "+pt.y.toFixed(1)).join(" ");
+    const dots=points.map((pt,i)=>'<circle cx="'+pt.x+'" cy="'+pt.y+'" r="4" fill="var(--ui-primary)"><title>'+values[i].toFixed(1)+'</title></circle>').join("");
+    host.innerHTML='<svg class="wc-history-sparkline" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Writing band trend across '+values.length+' scored attempts"><path d="M'+p+' '+(h-p)+' H'+(w-p)+'" stroke="var(--ui-line)" fill="none"/><path d="'+path+'" stroke="var(--ui-primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'+dots+'</svg>';
+    const first=values[0],last=values[values.length-1],change=last-first;
+    if($("wcHistoryTrendCaption"))$("wcHistoryTrendCaption").textContent=values.length+" scored attempts · "+(change>0?"+":"")+change.toFixed(1)+" band from first to latest";
+  }
+  function renderHistoryComparison(items){
+    const host=$("wcHistoryComparison");if(!host)return;
+    const chosen=compareIds.map(id=>items.find(item=>String(item.id)===id)).filter(Boolean);
+    if(chosen.length!==2){host.innerHTML='<div class="wc-history-chart-empty">Select two attempts using the Compare checkboxes to view a side-by-side breakdown.</div>';if($("wcCompareClear"))$("wcCompareClear").hidden=compareIds.length===0;return;}
+    const [a,b]=chosen,sa=historyScore(a),sb=historyScore(b);
+    const criteria=[["taskResponse","Task Response"],["coherenceCohesion","Coherence"],["lexicalResource","Vocabulary"],["grammaticalAccuracy","Grammar"]];
+    const get=(item,key)=>item.feedback?.source==="local"?null:Number.isFinite(Number(item.feedback?.criteria?.[key]))?Number(item.feedback.criteria[key]):null;
+    const scoreText=value=>value===null?"—":value.toFixed(1);
+    const rows=criteria.map(([key,label])=>{const av=get(a,key),bv=get(b,key),delta=av===null||bv===null?null:bv-av;return '<div class="wc-compare-row"><span>'+label+'</span><b>'+scoreText(av)+'</b><b>'+scoreText(bv)+'</b><strong class="'+(delta===null?"":delta>0?"is-up":delta<0?"is-down":"")+'">'+(delta===null?"—":(delta>0?"+":"")+delta.toFixed(1))+'</strong></div>';}).join("");
+    const overallDelta=sa===null||sb===null?null:sb-sa;
+    host.innerHTML='<div class="wc-compare-head"><div><small>ATTEMPT A · '+safe(historyDate(a))+'</small><strong>'+(sa===null?"Not scored":"Band "+sa.toFixed(1))+'</strong></div><div><small>ATTEMPT B · '+safe(historyDate(b))+'</small><strong>'+(sb===null?"Not scored":"Band "+sb.toFixed(1))+'</strong></div></div><div class="wc-compare-table"><div class="wc-compare-row wc-compare-labels"><span>Criterion</span><b>A</b><b>B</b><strong>Change</strong></div>'+rows+'</div><p class="wc-compare-overall">Overall change: <strong>'+(overallDelta===null?"Not available":(overallDelta>0?"+":"")+overallDelta.toFixed(1)+" band")+'</strong></p>';
+    if($("wcCompareClear"))$("wcCompareClear").hidden=false;
   }
   function renderResult(data,label){
     const host=$("wcResults");if(!host)return;

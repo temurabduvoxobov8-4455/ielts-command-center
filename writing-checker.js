@@ -170,20 +170,46 @@
     if(!data){host.innerHTML='<div class="panel-heading"><div><span class="eyebrow">AFTER SUBMISSION</span><h3>Writing feedback</h3></div></div><div class="ui-empty"><strong>Feedback will appear here</strong><p>'+safe(label||"Submit your response to receive feedback.")+'</p></div>';return;}
     const local=data.source==="local";
     const criteria=[
-      ["Task Response / Achievement",data.criteria?.taskResponse],
-      ["Coherence & Cohesion",data.criteria?.coherenceCohesion],
-      ["Lexical Resource",data.criteria?.lexicalResource],
-      ["Grammatical Range & Accuracy",data.criteria?.grammaticalAccuracy]
+      {key:"taskResponse",name:"Task Response / Achievement",short:"Task response",hint:"Answer every part of the task and develop relevant ideas."},
+      {key:"coherenceCohesion",name:"Coherence & Cohesion",short:"Coherence",hint:"Organise paragraphs logically and connect ideas naturally."},
+      {key:"lexicalResource",name:"Lexical Resource",short:"Vocabulary",hint:"Use precise, varied vocabulary with accurate collocations."},
+      {key:"grammaticalAccuracy",name:"Grammatical Range & Accuracy",short:"Grammar",hint:"Use a range of structures while maintaining accuracy."}
     ];
-    const score=value=>Number.isFinite(Number(value))?Math.max(0,Math.min(9,Number(value))).toFixed(1):"—";
+    const numeric=value=>value!==null&&value!==undefined&&value!==""&&Number.isFinite(Number(value))?Math.max(0,Math.min(9,Number(value))):null;
+    const score=value=>numeric(value)===null?"—":numeric(value).toFixed(1);
+    const overall=local?null:numeric(data.overallBand);
+    let target=null;try{const goals=JSON.parse(localStorage.getItem("ielts_user_goals")||"null");target=numeric(goals?.band);}catch{}
+    const delta=overall!==null&&target!==null?overall-target:null,ring=overall===null?0:overall/9*100;
+    const bandClass=overall===null?"wc-band-neutral":overall<5.5?"wc-band-low":overall<7?"wc-band-mid":"wc-band-high";
+    const targetText=target===null?"Set a target band in your IELTS goals":delta===0?"Your target band reached":delta>0?"+"+delta.toFixed(1)+" above your target":Math.abs(delta).toFixed(1)+" below your target";
+    const cards=criteria.map(item=>{
+      const value=local?null:numeric(data.criteria?.[item.key]),pct=value===null?0:value/9*100;
+      return '<article class="wc-criterion-card ui-card"><div class="wc-criterion-top"><span>'+safe(item.name)+'</span><strong class="wc-criterion-score">'+score(value)+'</strong></div><div class="wc-criterion-track" role="img" aria-label="'+safe(item.short)+' score '+(value===null?"not available":score(value)+" out of 9")+'"><span style="width:'+pct+'%"></span></div><p>'+safe(item.hint)+'</p></article>';
+    }).join("");
+    const chartValues=criteria.map(item=>numeric(data.criteria?.[item.key]));
+    let chart='<div class="wc-chart-empty">A criterion comparison chart will appear when a valid AI score is available.</div>';
+    if(!local&&chartValues.every(value=>value!==null)){
+      const cx=150,cy=112,r=78,angles=[-90,0,90,180];
+      const point=(value,index)=>{const radius=r*value/9,rad=angles[index]*Math.PI/180;return (cx+Math.cos(rad)*radius).toFixed(1)+","+(cy+Math.sin(rad)*radius).toFixed(1);};
+      const scorePoints=chartValues.map(point).join(" "),targetPoints=angles.map((_,i)=>point(target===null?0:target,i)).join(" ");
+      const grid=[3,6,9].map(level=>'<polygon points="'+angles.map((_,i)=>point(level,i)).join(" ")+'" class="wc-radar-grid"></polygon>').join("");
+      const axes=angles.map((_,i)=>'<line x1="'+cx+'" y1="'+cy+'" x2="'+point(9,i)+'" class="wc-radar-axis"></line>').join("");
+      const labels=['<text x="150" y="17" text-anchor="middle">Task response</text>','<text x="244" y="115" text-anchor="start">Coherence</text>','<text x="150" y="218" text-anchor="middle">Vocabulary</text>','<text x="56" y="115" text-anchor="end">Grammar</text>'].join("");
+      chart='<div class="wc-radar-wrap"><svg class="wc-radar" viewBox="0 0 300 230" role="img" aria-label="Radar chart comparing four IELTS criterion scores from zero to nine">'+grid+axes+(target!==null?'<polygon points="'+targetPoints+'" class="wc-radar-target"></polygon>':"")+'<polygon points="'+scorePoints+'" class="wc-radar-score"></polygon>'+chartValues.map((v,i)=>{const xy=point(v,i).split(",");return '<circle cx="'+xy[0]+'" cy="'+xy[1]+'" r="3.5" class="wc-radar-dot"></circle>';}).join("")+labels+'</svg><div class="wc-radar-legend"><span><i class="wc-legend-score"></i>Your scores</span>'+(target!==null?'<span><i class="wc-legend-target"></i>Target · '+target.toFixed(1)+'</span>':"")+'</div></div>';
+    }
     const weak=(data.weakSentences||[]).slice(0,6).map(x=>'<div class="wc-weak-sentence"><p>'+safe(x.sentence)+'</p><small>Why: '+safe(x.issue||"Review clarity and accuracy")+'</small>'+(x.revision?'<p><b>Possible revision:</b> '+safe(x.revision)+'</p>':"")+'</div>').join("")||'<p class="muted-note">No specific sentence was flagged.</p>';
     const vocabulary=(data.vocabularySuggestions||[]).slice(0,8).map(x=>'<li><b>'+safe(x.original)+'</b> → '+safe(x.alternative)+'<br><small>'+safe(x.reason||"")+'</small></li>').join("")||"<li>No vocabulary suggestions returned.</li>";
     const strengths=(data.strengths||[]).slice(0,6).map(x=>'<li>'+safe(x)+'</li>').join("")||"<li>Review the criterion notes below.</li>";
     const priorities=(data.priorities||[]).slice(0,6).map(x=>'<li>'+safe(x)+'</li>').join("")||"<li>Continue revising for accuracy and task focus.</li>";
-    const stats=data.localStats?'<section class="wc-local-stats"><h4>Browser diagnostic · no band score</h4><div class="wc-score-grid"><div class="wc-score-card"><span>Words</span><strong>'+data.localStats.wordCount+'</strong></div><div class="wc-score-card"><span>Paragraphs</span><strong>'+data.localStats.paragraphCount+'</strong></div><div class="wc-score-card"><span>Avg. words / sentence</span><strong>'+data.localStats.averageSentenceLength+'</strong></div><div class="wc-score-card"><span>Linking expressions</span><strong>'+data.localStats.linkingWords.length+'</strong></div></div><p><b>Linking words:</b> '+safe(data.localStats.linkingWords.join(", ")||"None detected")+'</p><p><b>Repeated words:</b> '+safe(data.localStats.repeatedWords.map(x=>x.word+" ("+x.count+")").join(", ")||"No frequent repetition detected")+'</p><p><b>Task relevance check:</b> '+safe(data.localStats.taskFit)+'</p></section>':"";
-    host.innerHTML='<div class="wc-result-heading"><div><span class="eyebrow">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Estimated performance")+'</h3></div><div class="wc-overall-estimate">'+(local?"No band score":"Band "+score(data.overallBand))+'</div></div><div class="wc-score-grid">'+criteria.map(([name,value])=>'<div class="wc-score-card ui-card"><span>'+name+'</span><strong>'+score(value)+'</strong></div>').join("")+'</div><p class="muted-note">'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
+    let stats="";
+    if(data.localStats){
+      const ls=data.localStats;
+      stats='<section class="wc-local-stats"><h4>Browser diagnostic · no band score</h4><div class="wc-score-grid"><div class="wc-score-card"><span>Words</span><strong>'+Number(ls.wordCount||0)+'</strong></div><div class="wc-score-card"><span>Paragraphs</span><strong>'+Number(ls.paragraphCount||0)+'</strong></div><div class="wc-score-card"><span>Avg. words / sentence</span><strong>'+safe(ls.averageSentenceLength)+'</strong></div><div class="wc-score-card"><span>Linking expressions</span><strong>'+(ls.linkingWords||[]).length+'</strong></div></div><p><b>Linking words:</b> '+safe((ls.linkingWords||[]).join(", ")||"None detected")+'</p><p><b>Repeated words:</b> '+safe((ls.repeatedWords||[]).map(x=>x.word+" ("+x.count+")").join(", ")||"No frequent repetition detected")+'</p><p><b>Task relevance check:</b> '+safe(ls.taskFit)+'</p></section>';
+    }
+    const hero='<section class="wc-review-hero"><div class="wc-review-hero-copy"><span class="ui-kicker">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Your writing overview")+'</h3><p>'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p><div class="wc-review-target"><span class="ui-chip '+(delta!==null&&delta>=0?"ui-chip-success":"ui-chip-primary")+'">'+safe(local?"No official band estimate":targetText)+'</span></div></div><div class="wc-review-score"><div class="wc-ring wc-review-ring" style="--wc-ring-value:'+ring+'"><strong>'+(overall===null?"—":overall.toFixed(1))+'</strong><span>'+(local?"NO BAND":"OVERALL")+'</span></div><span class="wc-band '+bandClass+'">'+(overall===null?"Diagnostic":"Band "+overall.toFixed(1))+'</span></div></section>';
+    host.innerHTML=hero+'<section class="wc-review-section"><div class="wc-review-section-heading"><div><span class="ui-kicker">IELTS ASSESSMENT</span><h4>Four assessment criteria</h4></div><span class="ui-chip">0–9 SCALE</span></div><div class="wc-criteria-grid">'+cards+'</div></section><section class="wc-review-section"><div class="wc-review-section-heading"><div><span class="ui-kicker">PERFORMANCE PROFILE</span><h4>Criterion comparison</h4></div></div><div class="wc-review-chart-card ui-card">'+chart+'</div></section>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
   }
-  function validateFeedback(data){
+    function validateFeedback(data){
     if(!data||typeof data!=="object"||!data.criteria)throw new Error("The AI response did not contain criterion scores.");
     const keys=["taskResponse","coherenceCohesion","lexicalResource","grammaticalAccuracy"];
     for(const key of keys){const value=Number(data.criteria[key]);if(!Number.isFinite(value)||value<0||value>9)throw new Error("The AI response contained an invalid criterion score.");}

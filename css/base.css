@@ -1,0 +1,15 @@
+/* CALM FOCUS · base layer */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-width:320px;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.6;font-optical-sizing:auto}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+img,svg,canvas{max-width:100%}
+:where(h1,h2,h3,h4,p){overflow-wrap:break-word}
+:where(h1,h2,h3,h4){color:var(--text);line-height:1.2;text-wrap:balance}
+:where(p,li){max-width:68ch}
+:where(button,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+::selection{background:var(--brand-soft);color:var(--text)}
+:where(input,select,textarea){color:var(--text)}
+:where(.stat-card>strong,.timer-face strong,.overall-badge strong,.overall-score,.band-score){font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

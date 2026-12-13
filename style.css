@@ -1596,3 +1596,4 @@ html[data-theme="dark"] .wc-score-card,html[data-theme="dark"] .wc-weak-sentence
 html[data-theme="dark"] .wc-history-item{border-color:#39465c}
 @media(max-width:900px){.writing-checker-grid{grid-template-columns:1fr}.writing-side-column{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.writing-editor-panel,.writing-side-column>.panel,.wc-results-panel{padding:16px}.writing-editor-toolbar{align-items:start;flex-direction:column}.writing-clock-wrap{text-align:left}.wc-score-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wc-feedback-columns{grid-template-columns:1fr}.writing-editor-actions .button{flex:1}.writing-essay-input{min-height:280px}}
+\n.wc-local-stats{margin:16px 0;padding:15px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}.wc-local-stats h4{margin:0 0 12px}.wc-local-stats p{font-size:11px;color:var(--muted);margin:8px 0}\n

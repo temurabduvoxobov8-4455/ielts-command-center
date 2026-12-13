@@ -143,15 +143,20 @@
     if($("wcStartTimer"))$("wcStartTimer").textContent="Start timer";
   }
   function setConnection(){
-    const connected=!!endpoint();
-    if($("wcConnectionState"))$("wcConnectionState").textContent=connected?"CONNECTED":"NOT SET";
+    const connected=!!endpoint(),status=$("wcConnectionState");
+    if(status){
+      status.textContent=connected?"CONNECTED":"NOT SET";
+      status.classList.toggle("ui-status-success",connected);
+      status.classList.toggle("ui-status-warning",!connected);
+      status.classList.remove("ui-status-danger");
+    }
     if($("wcEndpoint")&&document.activeElement!==$("wcEndpoint"))$("wcEndpoint").value=endpoint();
   }
   function renderHistory(){
     const host=$("wcHistory");if(!host)return;
     const items=history();
     if($("wcHistoryCount"))$("wcHistoryCount").textContent=items.length+" saved";
-    host.innerHTML=items.length?items.slice(0,8).map(item=>'<div class="wc-history-item"><div><strong>'+safe(item.taskType)+'</strong><small>'+safe(new Date(item.createdAt).toLocaleDateString())+' · '+safe(item.wordCount)+' words · '+safe(item.overallBand?"Band "+item.overallBand:"Not scored")+'</small></div><button type="button" data-wc-open="'+safe(item.id)+'">OPEN</button></div>').join(""):'<p class="empty-state">Your submitted drafts will appear here.</p>';
+    host.innerHTML=items.length?items.slice(0,8).map(item=>'<div class="wc-history-item ui-card ui-card-muted"><div><strong>'+safe(item.taskType)+'</strong><small>'+safe(new Date(item.createdAt).toLocaleDateString())+' · '+safe(item.wordCount)+' words · '+safe(item.overallBand?"Band "+item.overallBand:"Not scored")+'</small></div><button type="button" data-wc-open="'+safe(item.id)+'">OPEN</button></div>').join(""):'<div class="ui-empty"><strong>No submissions yet</strong><p>Your saved writing attempts will appear here.</p></div>';
     host.querySelectorAll("[data-wc-open]").forEach(button=>button.addEventListener("click",()=>openHistory(button.dataset.wcOpen)));
   }
   function openHistory(id){
@@ -162,7 +167,7 @@
   }
   function renderResult(data,label){
     const host=$("wcResults");if(!host)return;
-    if(!data){host.innerHTML='<div class="panel-heading"><div><span class="eyebrow">AFTER SUBMISSION</span><h3>Writing feedback</h3></div></div><p class="empty-state">'+safe(label||"No feedback available.")+'</p>';return;}
+    if(!data){host.innerHTML='<div class="panel-heading"><div><span class="eyebrow">AFTER SUBMISSION</span><h3>Writing feedback</h3></div></div><div class="ui-empty"><strong>Feedback will appear here</strong><p>'+safe(label||"Submit your response to receive feedback.")+'</p></div>';return;}
     const local=data.source==="local";
     const criteria=[
       ["Task Response / Achievement",data.criteria?.taskResponse],
@@ -176,7 +181,7 @@
     const strengths=(data.strengths||[]).slice(0,6).map(x=>'<li>'+safe(x)+'</li>').join("")||"<li>Review the criterion notes below.</li>";
     const priorities=(data.priorities||[]).slice(0,6).map(x=>'<li>'+safe(x)+'</li>').join("")||"<li>Continue revising for accuracy and task focus.</li>";
     const stats=data.localStats?'<section class="wc-local-stats"><h4>Browser diagnostic · no band score</h4><div class="wc-score-grid"><div class="wc-score-card"><span>Words</span><strong>'+data.localStats.wordCount+'</strong></div><div class="wc-score-card"><span>Paragraphs</span><strong>'+data.localStats.paragraphCount+'</strong></div><div class="wc-score-card"><span>Avg. words / sentence</span><strong>'+data.localStats.averageSentenceLength+'</strong></div><div class="wc-score-card"><span>Linking expressions</span><strong>'+data.localStats.linkingWords.length+'</strong></div></div><p><b>Linking words:</b> '+safe(data.localStats.linkingWords.join(", ")||"None detected")+'</p><p><b>Repeated words:</b> '+safe(data.localStats.repeatedWords.map(x=>x.word+" ("+x.count+")").join(", ")||"No frequent repetition detected")+'</p><p><b>Task relevance check:</b> '+safe(data.localStats.taskFit)+'</p></section>':"";
-    host.innerHTML='<div class="wc-result-heading"><div><span class="eyebrow">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Estimated performance")+'</h3></div><div class="wc-overall-estimate">'+(local?"No band score":"Band "+score(data.overallBand))+'</div></div><div class="wc-score-grid">'+criteria.map(([name,value])=>'<div class="wc-score-card"><span>'+name+'</span><strong>'+score(value)+'</strong></div>').join("")+'</div><p class="muted-note">'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
+    host.innerHTML='<div class="wc-result-heading"><div><span class="eyebrow">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Estimated performance")+'</h3></div><div class="wc-overall-estimate">'+(local?"No band score":"Band "+score(data.overallBand))+'</div></div><div class="wc-score-grid">'+criteria.map(([name,value])=>'<div class="wc-score-card ui-card"><span>'+name+'</span><strong>'+score(value)+'</strong></div>').join("")+'</div><p class="muted-note">'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
   }
   function validateFeedback(data){
     if(!data||typeof data!=="object"||!data.criteria)throw new Error("The AI response did not contain criterion scores.");

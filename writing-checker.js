@@ -210,7 +210,13 @@
   function taskTypeSafe(){return String(task()).slice(0,80);}
   function init(){
     if(!$("wcEssay"))return;
-    $("wcEssay").addEventListener("input",updateCounter);\n    document.querySelectorAll("[data-wc-task]").forEach(button=>button.addEventListener("click",()=>setSetupTask(button.dataset.wcTask)));\n    document.querySelectorAll("[data-wc-mode]").forEach(button=>button.addEventListener("click",()=>setSetupMode(button.dataset.wcMode)));\n    $("wcRandomPrompt")?.addEventListener("click",randomSetupPrompt);\n    $("wcTimeMinus")?.addEventListener("click",()=>{setupMinutes=Math.max(5,setupMinutes-5);updateSetupControls();});\n    $("wcTimePlus")?.addEventListener("click",()=>{setupMinutes=Math.min(120,setupMinutes+5);updateSetupControls();});\n    $("wcStartWriting")?.addEventListener("click",startWritingSetup);
+    $("wcEssay").addEventListener("input",updateCounter);
+    document.querySelectorAll("[data-wc-task]").forEach(button=>button.addEventListener("click",()=>setSetupTask(button.dataset.wcTask)));
+    document.querySelectorAll("[data-wc-mode]").forEach(button=>button.addEventListener("click",()=>setSetupMode(button.dataset.wcMode)));
+    $("wcRandomPrompt")?.addEventListener("click",randomSetupPrompt);
+    $("wcTimeMinus")?.addEventListener("click",()=>{setupMinutes=Math.max(5,setupMinutes-5);updateSetupControls();});
+    $("wcTimePlus")?.addEventListener("click",()=>{setupMinutes=Math.min(120,setupMinutes+5);updateSetupControls();});
+    $("wcStartWriting")?.addEventListener("click",startWritingSetup);
     $("wcTaskType").addEventListener("change",resetTimer);
     $("wcStartTimer").addEventListener("click",()=>running?stopTimer("Timer paused"):startTimer());
     $("wcResetTimer").addEventListener("click",resetTimer);
@@ -220,7 +226,8 @@
       if(value){try{const parsed=new URL(value);if(parsed.protocol!=="https:")throw new Error();}catch{alert("Please enter a valid HTTPS Worker URL.");return;}}
       localStorage.setItem(ENDPOINT_KEY,value);setConnection();
     });
-    setSetupTask(setupTaskType);setSetupMode(setupMode);updateSetupControls();\n    updateCounter();setConnection();renderHistory();
+    setSetupTask(setupTaskType);setSetupMode(setupMode);updateSetupControls();
+    updateCounter();setConnection();renderHistory();
   }
   document.addEventListener("DOMContentLoaded",init);
 })();

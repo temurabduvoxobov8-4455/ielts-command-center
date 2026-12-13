@@ -48,3 +48,21 @@ After signing in, choose **Migrate local data to cloud** in the sign-in dialog. 
 - AI Writing Checker: configure the Worker URL and secret, submit a response, confirm four criterion scores appear.
 - Firebase: enable Google and authorize the GitHub Pages domain; sign in and verify CLOUD SAVED.
 - Migration: save a local score, sign in, migrate, reload and confirm the score remains.
+
+## Listening studio
+
+Open Listening studio from the sidebar or mobile navigation. It contains four original sections and four questions per section:
+- Section 1: form completion
+- Section 2: multiple choice
+- Section 3: matching
+- Section 4: sentence completion
+
+Practice mode allows replay. Exam mode limits each section to one playback. Default audio uses the browser's English speech voice. You can upload an MP3 for the current browser session or enter a reusable HTTP/HTTPS audio URL. Section scores and accuracy are saved in the ieltsListeningAttempts localStorage key. Incorrect answers are added to the existing ielts_mistakes notebook. This short practice set does not calculate an official IELTS band score.
+
+### Listening test checklist
+1. Open Listening studio and confirm all four sections appear.
+2. In Practice mode, play a section twice and verify replay works.
+3. Upload an MP3 or provide an audio URL and confirm it plays.
+4. Switch to Exam mode, play a section once, and verify the play button is locked.
+5. Answer and submit a section; verify the score, analytics and Mistake notebook.
+6. Refresh and confirm saved attempt analytics remain.

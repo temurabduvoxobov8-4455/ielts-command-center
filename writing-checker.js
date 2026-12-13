@@ -119,7 +119,7 @@
     $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;
     if($("wcActiveTask"))$("wcActiveTask").textContent=task().replace(" — "," · ");
     if($("wcModeLabel"))$("wcModeLabel").textContent=setupMode==="timed"?"Timed · Exam mode":"Untimed · Practice mode";
-    $("wcEssay").spellcheck=setupMode==="untimed";updateCounter();if(setupMode==="timed"&&remaining>0)startTimer();
+    $("wcEssay").spellcheck=setupMode==="untimed";if($("wcStartTimer"))$("wcStartTimer").hidden=setupMode!=="timed";if($("wcResetTimer"))$("wcResetTimer").hidden=setupMode!=="timed";updateCounter();if(setupMode==="timed"&&remaining>0)startTimer();
   }
   function stopTimer(message){
     if(timer)clearInterval(timer);timer=null;running=false;deadline=0;
@@ -137,7 +137,7 @@
   function resetTimer(){
     stopTimer("Timer reset");
     remaining=setupMinutes*60;
-    updateCounter();
+    updateCounter();saveDraft();
     if($("wcStartTimer"))$("wcStartTimer").textContent="Start timer";
   }
   function setConnection(){

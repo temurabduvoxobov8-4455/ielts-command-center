@@ -82,7 +82,7 @@
     if($("wcStartTimer"))$("wcStartTimer").hidden=setupMode!=="timed";
     if($("wcResetTimer"))$("wcResetTimer").hidden=setupMode!=="timed";
     $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;updateCounter();
-    $("wcEssay")?.focus();$("wcWorkspace")?.scrollIntoView({behavior:"smooth",block:"start"});
+    $("wcEssay")?.focus();$("wcWorkspace")?.scrollIntoView({behavior:"smooth",block:"start"});\n    if(setupMode==="timed")startTimer();
   }
   function updateCounter(){
     const count=words($("wcEssay")?.value).length;

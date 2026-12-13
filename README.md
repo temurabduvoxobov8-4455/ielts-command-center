@@ -80,3 +80,9 @@ The Reading library contains 40 original IELTS-style passages. Each passage now 
 5. Confirm correct answers, explanations and score out of 4 appear.
 6. Confirm the attempt is saved, completion progress updates and incorrect answers appear in Mistake notebook.
 7. Refresh and confirm reading history and completion progress remain.
+
+## Writing Checker integrations
+
+Submitted Writing Checker attempts are also recorded in Practice Sessions, contribute to the existing XP calculation, and appear in the activity heatmap without adding invented study minutes. Valid grammar, vocabulary and cohesion annotations can be added to the Writing section of the Mistake Notebook. Local-only diagnostics are never counted as AI band scores.
+
+Writing Checker history, its saved draft, integration metadata and annotation links are included in JSON backups. Existing localStorage keys remain in place; additional integration records use the `ielts_writing_v2_` prefix. The private Firebase sync includes these namespaced integration records when cloud sync is configured.

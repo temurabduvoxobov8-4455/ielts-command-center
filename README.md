@@ -54,7 +54,7 @@ After signing in, choose **Migrate local data to cloud** in the sign-in dialog. 
 Open Listening studio from the sidebar or mobile navigation. It contains four original sections and four questions per section:
 - Section 1: form completion
 - Section 2: multiple choice
-- Section 3: matching
+- Section 3: map labelling and matching
 - Section 4: sentence completion
 
 Practice mode allows replay. Exam mode limits each section to one playback. Default audio uses the browser's English speech voice. You can upload an MP3 for the current browser session or enter a reusable HTTP/HTTPS audio URL. Section scores and accuracy are saved in the ieltsListeningAttempts localStorage key. Incorrect answers are added to the existing ielts_mistakes notebook. This short practice set does not calculate an official IELTS band score.

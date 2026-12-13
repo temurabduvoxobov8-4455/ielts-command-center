@@ -154,7 +154,7 @@
   }
   let compareIds=[];
   const historyDate=item=>{const date=new Date(item.createdAt||0);return Number.isNaN(date.getTime())?"Unknown date":date.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
-  const historyScore=item=>item.feedback?.source==="local"?null:Number.isFinite(Number(item.overallBand))?Number(item.overallBand):null;
+  const historyScore=item=>item.feedback?.source==="local"||item.overallBand===null||item.overallBand===undefined||item.overallBand===""?null:Number.isFinite(Number(item.overallBand))?Number(item.overallBand):null;
   function renderHistory(){
     const host=$("wcHistory");if(!host)return;
     const all=history().filter(item=>item&&item.id!==undefined);
@@ -213,7 +213,7 @@
     if(chosen.length!==2){host.innerHTML='<div class="wc-history-chart-empty">Select two attempts using the Compare checkboxes to view a side-by-side breakdown.</div>';if($("wcCompareClear"))$("wcCompareClear").hidden=compareIds.length===0;return;}
     const [a,b]=chosen,sa=historyScore(a),sb=historyScore(b);
     const criteria=[["taskResponse","Task Response"],["coherenceCohesion","Coherence"],["lexicalResource","Vocabulary"],["grammaticalAccuracy","Grammar"]];
-    const get=(item,key)=>item.feedback?.source==="local"?null:Number.isFinite(Number(item.feedback?.criteria?.[key]))?Number(item.feedback.criteria[key]):null;
+    const get=(item,key)=>{const value=item.feedback?.criteria?.[key];return item.feedback?.source==="local"||value===null||value===undefined||value===""?null:Number.isFinite(Number(value))?Number(value):null;};
     const scoreText=value=>value===null?"—":value.toFixed(1);
     const rows=criteria.map(([key,label])=>{const av=get(a,key),bv=get(b,key),delta=av===null||bv===null?null:bv-av;return '<div class="wc-compare-row"><span>'+label+'</span><b>'+scoreText(av)+'</b><b>'+scoreText(bv)+'</b><strong class="'+(delta===null?"":delta>0?"is-up":delta<0?"is-down":"")+'">'+(delta===null?"—":(delta>0?"+":"")+delta.toFixed(1))+'</strong></div>';}).join("");
     const overallDelta=sa===null||sb===null?null:sb-sa;

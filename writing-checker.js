@@ -142,6 +142,62 @@
     updateCounter();saveDraft();
     if($("wcStartTimer"))$("wcStartTimer").textContent="Start timer";
   }
+  function validateWorkerUrl(value){
+    if(!value)return "";
+    let parsed;try{parsed=new URL(value);}catch{throw new Error("Enter a valid Worker URL.");}
+    if(parsed.protocol!=="https:")throw new Error("The Worker URL must use HTTPS.");
+    if(parsed.username||parsed.password)throw new Error("Do not include login credentials in the URL.");
+    return parsed.href.replace(/\/$/,"");
+  }
+  function updateSettingsChecks(){
+    const network=$("wcNetworkStatus"),worker=$("wcEndpointStatus");
+    if(network){network.textContent=navigator.onLine?"Online":"Offline";network.classList.toggle("is-good",navigator.onLine);network.classList.toggle("is-bad",!navigator.onLine);}
+    if(worker){worker.textContent=endpoint()?"URL saved":"Not configured";worker.classList.toggle("is-good",!!endpoint());worker.classList.toggle("is-bad",!endpoint());}
+    if($("wcSettingsEndpoint")&&document.activeElement!==$("wcSettingsEndpoint"))$("wcSettingsEndpoint").value=endpoint();
+  }
+  function openSettings(){
+    const modal=$("wcSettingsModal");if(!modal)return;
+    if($("wcSettingsEndpoint"))$("wcSettingsEndpoint").value=endpoint();
+    updateSettingsChecks();modal.hidden=false;document.body.classList.add("wc-settings-open");
+    $("wcCloseSettings")?.focus();
+  }
+  function closeSettings(){
+    const modal=$("wcSettingsModal");if(!modal||modal.hidden)return;
+    modal.hidden=true;document.body.classList.remove("wc-settings-open");$("wcOpenSettings")?.focus();
+  }
+  function saveSettingsUrl(){
+    const field=$("wcSettingsEndpoint"),status=$("wcSettingsStatus");
+    try{
+      const value=validateWorkerUrl(field?.value.trim()||"");
+      localStorage.setItem(ENDPOINT_KEY,value);
+      if($("wcEndpoint"))$("wcEndpoint").value=value;
+      setConnection();updateSettingsChecks();
+      if(status){status.textContent=value?"Worker URL saved in this browser.":"Worker URL removed.";status.className="wc-settings-status is-good";}
+      return true;
+    }catch(error){
+      if(status){status.textContent=error.message;status.className="wc-settings-status is-bad";}
+      field?.focus();return false;
+    }
+  }
+  async function testWorkerConnection(){
+    const status=$("wcSettingsStatus"),button=$("wcTestConnection");
+    if(!endpoint()){if(status){status.textContent="Add and save a Worker URL before testing.";status.className="wc-settings-status is-bad";}return;}
+    if(!navigator.onLine){if(status){status.textContent="This device is offline. Reconnect, then test again.";status.className="wc-settings-status is-bad";}updateSettingsChecks();return;}
+    button.disabled=true;button.textContent="Testing…";
+    if(status){status.textContent="Checking whether the Worker is reachable…";status.className="wc-settings-status";}
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+    try{
+      const response=await fetch(endpoint(),{method:"GET",headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});
+      const payload=await response.json().catch(()=>null);
+      if(!response.ok||payload?.ok!==true)throw new Error(payload?.error||"The endpoint responded, but its health check was not recognised.");
+      if(status){status.textContent="Connection successful. The Worker is online and responding. This does not test AI credentials.";status.className="wc-settings-status is-good";}
+    }catch(error){
+      const message=error.name==="AbortError"?"The check timed out after 9 seconds.":!navigator.onLine?"Your device went offline during the test.":error.message==="Failed to fetch"?"Could not reach the Worker. Check the URL, CORS settings and deployment.":error.message;
+      if(status){status.textContent=message;status.className="wc-settings-status is-bad";}
+    }finally{
+      clearTimeout(timeout);button.disabled=false;button.textContent="Test connection";updateSettingsChecks();
+    }
+  }
   function setConnection(){
     const connected=!!endpoint(),status=$("wcConnectionState");
     if(status){
@@ -584,10 +640,27 @@
     $("wcHistorySearch")?.addEventListener("input",renderHistory);
     $("wcCompareClear")?.addEventListener("click",()=>{compareIds=[];renderHistory();});
     $("wcSaveEndpoint").addEventListener("click",()=>{
-      const value=$("wcEndpoint").value.trim();
-      if(value){try{const parsed=new URL(value);if(parsed.protocol!=="https:")throw new Error();}catch{alert("Please enter a valid HTTPS Worker URL.");return;}}
-      localStorage.setItem(ENDPOINT_KEY,value);setConnection();
+      const field=$("wcEndpoint");
+      try{const value=validateWorkerUrl(field.value.trim());localStorage.setItem(ENDPOINT_KEY,value);if($("wcSettingsEndpoint"))$("wcSettingsEndpoint").value=value;setConnection();}
+      catch(error){alert(error.message);field.focus();}
     });
+    $("wcOpenSettings")?.addEventListener("click",openSettings);
+    $("wcCloseSettings")?.addEventListener("click",closeSettings);
+    $("wcCloseSettingsFooter")?.addEventListener("click",closeSettings);
+    $("wcSettingsModal")?.addEventListener("click",event=>{if(event.target===$("wcSettingsModal"))closeSettings();});
+    $("wcSettingsSave")?.addEventListener("click",saveSettingsUrl);
+    $("wcTestConnection")?.addEventListener("click",testWorkerConnection);
+    $("wcSettingsEndpoint")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveSettingsUrl();}});
+    $("wcSettingsModal")?.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){event.preventDefault();closeSettings();return;}
+      if(event.key!=="Tab")return;
+      const modal=$("wcSettingsModal"),focusable=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(node=>!node.hidden);
+      if(!focusable.length)return;
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    });
+    window.addEventListener("online",updateSettingsChecks);window.addEventListener("offline",updateSettingsChecks);
     setSetupTask(setupTaskType);setSetupMode(setupMode);updateSetupControls();
     $("wcTogglePrompt")?.addEventListener("click",()=>{const hidden=$("wcPromptColumn").classList.toggle("is-collapsed");$("wcWriteGrid").classList.toggle("is-prompt-hidden",hidden);$("wcTogglePrompt").textContent=hidden?"Show task":"Hide task";$("wcTogglePrompt").setAttribute("aria-expanded",String(!hidden));});
     $("wcFocusMode")?.addEventListener("click",()=>{const active=$("wcWriteShell").classList.toggle("is-focus");$("wcFocusMode").setAttribute("aria-pressed",String(active));$("wcFocusMode").textContent=active?"Exit focus":"Focus mode";});

@@ -63,6 +63,7 @@
   function renderResult(data,label){
     const host=$("wcResults");if(!host)return;
     if(!data){host.innerHTML='<div class="panel-heading"><div><span class="eyebrow">AFTER SUBMISSION</span><h3>Writing feedback</h3></div></div><p class="empty-state">'+safe(label||"No feedback available.")+'</p>';return;}
+    const local=data.source==="local";
     const criteria=[
       ["Task Response / Achievement",data.criteria?.taskResponse],
       ["Coherence & Cohesion",data.criteria?.coherenceCohesion],
@@ -74,7 +75,8 @@
     const vocabulary=(data.vocabularySuggestions||[]).slice(0,8).map(x=>'<li><b>'+safe(x.original)+'</b> → '+safe(x.alternative)+'<br><small>'+safe(x.reason||"")+'</small></li>').join("")||"<li>No vocabulary suggestions returned.</li>";
     const strengths=(data.strengths||[]).slice(0,6).map(x=>'<li>'+safe(x)+'</li>').join("")||"<li>Review the criterion notes below.</li>";
     const priorities=(data.priorities||[]).slice(0,6).map(x=>'<li>'+safe(x)+'</li>').join("")||"<li>Continue revising for accuracy and task focus.</li>";
-    host.innerHTML='<div class="wc-result-heading"><div><span class="eyebrow">'+safe(label||"AI FEEDBACK")+'</span><h3>Estimated performance</h3></div><div class="wc-overall-estimate">Band '+score(data.overallBand)+'</div></div><div class="wc-score-grid">'+criteria.map(([name,value])=>'<div class="wc-score-card"><span>'+name+'</span><strong>'+score(value)+'</strong></div>').join("")+'</div><p class="muted-note">'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p><div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.</p>';
+    const stats=data.localStats?'<section class="wc-local-stats"><h4>Browser diagnostic · no band score</h4><div class="wc-score-grid"><div class="wc-score-card"><span>Words</span><strong>'+data.localStats.wordCount+'</strong></div><div class="wc-score-card"><span>Paragraphs</span><strong>'+data.localStats.paragraphCount+'</strong></div><div class="wc-score-card"><span>Avg. words / sentence</span><strong>'+data.localStats.averageSentenceLength+'</strong></div><div class="wc-score-card"><span>Linking expressions</span><strong>'+data.localStats.linkingWords.length+'</strong></div></div><p><b>Linking words:</b> '+safe(data.localStats.linkingWords.join(", ")||"None detected")+'</p><p><b>Repeated words:</b> '+safe(data.localStats.repeatedWords.map(x=>x.word+" ("+x.count+")").join(", ")||"No frequent repetition detected")+'</p><p><b>Task relevance check:</b> '+safe(data.localStats.taskFit)+'</p></section>':"";
+    host.innerHTML='<div class="wc-result-heading"><div><span class="eyebrow">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Estimated performance")+'</h3></div><div class="wc-overall-estimate">'+(local?"No band score":"Band "+score(data.overallBand))+'</div></div><div class="wc-score-grid">'+criteria.map(([name,value])=>'<div class="wc-score-card"><span>'+name+'</span><strong>'+score(value)+'</strong></div>').join("")+'</div><p class="muted-note">'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
   }
   function validateFeedback(data){
     if(!data||typeof data!=="object"||!data.criteria)throw new Error("The AI response did not contain criterion scores.");
@@ -90,27 +92,48 @@
     if(!response.ok)throw new Error(payload.error||"AI service returned HTTP "+response.status);
     return validateFeedback(payload.feedback||payload);
   }
+  function localAnalysis(prompt,essay,taskType){
+    const tokens=words(essay),lower=essay.toLowerCase();
+    const paragraphs=essay.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+    const sentences=essay.split(/[.!?]+/).map(x=>x.trim()).filter(Boolean);
+    const linking=["however","therefore","moreover","furthermore","nevertheless","consequently","for example","for instance","in addition","on the other hand","in contrast","as a result","firstly","secondly","finally","although","because"];
+    const foundLinks=linking.filter(term=>lower.includes(term));
+    const freq={};tokens.forEach(word=>{const clean=word.toLowerCase().replace(/[^a-z'-]/g,"");if(clean.length>3&&!["this","that","with","from","were","have","been","they","their","there","which","would","could","should","about","also","into","than","then","when","what","your","will","them","some","more","most","such","very","each","many","much","only","over","because","these","those"].includes(clean))freq[clean]=(freq[clean]||0)+1;});
+    const repeated=Object.entries(freq).filter(([,n])=>n>=3).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([word,count])=>({word,count}));
+    const averageSentenceLength=sentences.length?Math.round(tokens.length/sentences.length*10)/10:0;
+    const taskOne=taskType.startsWith("Task 1"),minWords=taskOne?150:250;
+    const taskTerms=taskOne?["chart","graph","table","diagram","process","map","figure","percentage","increase","decrease","compare"]:["opinion","agree","disagree","view","argue","discuss","advantage","disadvantage","problem","solution","reason","cause"];
+    const promptTerms=(prompt.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!["which","where","when","what","describe","discuss","whether","should","would","could","about","there","their","these","those"].includes(x));
+    const essayTerms=new Set(lower.match(/[a-z]{4,}/g)||[]);
+    const promptOverlap=promptTerms.filter(x=>essayTerms.has(x)).length,taskOverlap=taskTerms.filter(x=>essayTerms.has(x)).length;
+    const taskFit=prompt.trim()?(promptOverlap>=2||taskOverlap>=3?"Some relevant task vocabulary is present; manually verify every part of the prompt.":"Limited overlap detected. Check task focus and make sure every instruction is addressed."):"No prompt supplied, so task relevance cannot be checked automatically.";
+    const strengths=[],priorities=[];
+    if(paragraphs.length>=3)strengths.push("The response is divided into paragraphs.");
+    if(foundLinks.length>=3)strengths.push("Several linking expressions are used.");
+    if(averageSentenceLength>=10&&averageSentenceLength<=25)strengths.push("Average sentence length is within a readable range.");
+    if(tokens.length<minWords)priorities.push("The response is below the usual "+minWords+"-word minimum.");
+    if(paragraphs.length<3)priorities.push("Use clear paragraphing and develop each main idea.");
+    if(averageSentenceLength>30)priorities.push("Some sentences may be too long; check punctuation and clarity.");
+    if(repeated.length)priorities.push("Review repeated vocabulary and consider accurate alternatives.");
+    if(!foundLinks.length)priorities.push("Check how ideas are connected; use linking expressions only where appropriate.");
+    priorities.push("Check task coverage, grammar, evidence and precise vocabulary manually; this local tool cannot judge IELTS band descriptors reliably.");
+    return {source:"local",overallComment:"Browser-only diagnostic, not an AI assessment and not an IELTS band score. It checks surface features only.",strengths,priorities,vocabularySuggestions:[],weakSentences:[],localStats:{wordCount:tokens.length,paragraphCount:paragraphs.length,linkingWords:foundLinks,repeatedWords:repeated,averageSentenceLength,taskFit,minimumWords:minWords}};
+  }
   async function submit(){
-    const essay=$("wcEssay").value.trim(),prompt=$("wcPrompt").value.trim(),taskType=taskTypeSafe();
-    const count=words(essay).length;
+    const essay=$("wcEssay").value.trim(),prompt=$("wcPrompt").value.trim(),taskType=taskTypeSafe(),count=words(essay).length;
     if(count<20){alert("Please write at least 20 words before submitting.");return;}
     if(count>4000){alert("Please keep the response under 4,000 words.");return;}
     stopTimer("Submitted");
     const button=$("wcSubmit");button.disabled=true;button.textContent="Analysing…";
     renderResult(null,"Analysing your response. This may take a short moment.");
-    try{
-      const feedback=await requestFeedback(taskType,prompt,essay);
-      const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),taskType,prompt,essay,wordCount:count,remainingSeconds:remaining,overallBand:feedback.overallBand,feedback};
-      const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));
-      renderResult(feedback,"AI ESTIMATE · "+taskType);renderHistory();
-      if($("wcTimerStatus"))$("wcTimerStatus").textContent="Feedback saved locally";
-    }catch(error){
-      renderResult(null,"Could not get AI feedback.");
-      const host=$("wcResults");
-      host.insertAdjacentHTML("beforeend",'<p class="wc-error">'+safe(error.message||"Unknown error")+'</p><p class="muted-note">Your draft has not been sent anywhere else or deleted. Check the Worker URL and deployment settings, then try again.</p>');
-      const item={id:String(Date.now()),createdAt:new Date().toISOString(),taskType,prompt,essay,wordCount:count,remainingSeconds:remaining,overallBand:null,feedback:null};
-      const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));renderHistory();
-    }finally{button.disabled=false;button.textContent="Submit for feedback";}
+    let feedback,label;
+    try{feedback=await requestFeedback(taskType,prompt,essay);label="AI ESTIMATE · "+taskType;}
+    catch(error){feedback=localAnalysis(prompt,essay,taskType);label="LOCAL CHECK · AI unavailable";}
+    const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),taskType,prompt,essay,wordCount:count,remainingSeconds:remaining,overallBand:feedback.overallBand||null,feedback};
+    const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));
+    renderResult(feedback,label);renderHistory();
+    if($("wcTimerStatus"))$("wcTimerStatus").textContent="Feedback saved locally";
+    button.disabled=false;button.textContent="Submit for feedback";
   }
   function taskTypeSafe(){return String(task()).slice(0,80);}
   function init(){

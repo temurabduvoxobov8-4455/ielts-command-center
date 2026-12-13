@@ -135,7 +135,7 @@ const passageStage3Additions = [
 ];
 
 const readingPassages = passageSeeds.map((row,index)=>({
-  id:index+1,title:row[1],category:row[2],focus:row[3],keyword:row[4],text:row[5]+"\n\n"+passageExtensions[index],
+  id:index+1,title:row[1],category:row[2],focus:row[3],keyword:row[4],text:row[5]+"\n\n"+passageExtensions[index]+(passageStage3Additions[index]?"\n\n"+passageStage3Additions[index]:""),
   statement:row[6],truth:row[7],options:row[8],shortAnswer:row[9]
 }));
 

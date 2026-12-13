@@ -1,4 +1,4 @@
-const CACHE_NAME="ielts-command-center-v23";
+const CACHE_NAME="ielts-command-center-v24";
 const CORE=["./","./index.html","./style.css","./app.js","./listening.js","./writing-checker.js","./cloud-sync.js","./firebase-config.js","./hero-ielts.svg","./manifest.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

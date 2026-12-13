@@ -1969,3 +1969,51 @@ html[data-theme="dark"] .wc-writing-area,html[data-theme="dark"] .wc-prompt-card
 @keyframes wc-feedback-shimmer{to{background-position:-200% 0}}
 @media(max-width:600px){.wc-feedback-state{padding:13px}.wc-feedback-state-actions>*{flex:1}}
 @media(prefers-reduced-motion:reduce){.wc-feedback-skeleton span{animation:none;background:var(--ui-line)}}
+
+/* WRITING CHECKER · Stage 6: rich review dashboard */
+.wc-review-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-lg);background:linear-gradient(135deg,var(--ui-surface),var(--ui-primary-soft))}
+.wc-review-hero-copy{min-width:0;max-width:680px}
+.wc-review-hero-copy h3{margin:7px 0 8px;color:var(--ui-ink);font:800 clamp(20px,3vw,27px)/1.2 Manrope,'DM Sans',sans-serif;letter-spacing:-.7px}
+.wc-review-hero-copy>p{margin:0;color:var(--ui-muted);font-size:12px;line-height:1.7}
+.wc-review-target{margin-top:14px}
+.wc-review-score{display:flex;flex-direction:column;align-items:center;gap:9px;flex:none}
+.wc-review-ring{width:104px;--wc-ring-color:var(--ui-primary)}
+.wc-review-ring:before{inset:9px}
+.wc-review-ring strong{font-size:25px}
+.wc-review-ring span{top:66px;font-size:8px}
+.wc-review-section{margin-top:24px}
+.wc-review-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.wc-review-section-heading h4{margin:4px 0 0;color:var(--ui-ink);font:800 16px Manrope,'DM Sans',sans-serif}
+.wc-criteria-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wc-criterion-card{padding:16px}
+.wc-criterion-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wc-criterion-top>span{max-width:80%;color:var(--ui-muted);font-size:11px;font-weight:750;line-height:1.45}
+.wc-criterion-score{color:var(--ui-ink);font:800 25px/1 Manrope,'DM Sans',sans-serif;font-variant-numeric:tabular-nums}
+.wc-criterion-track{height:7px;margin:14px 0 10px;overflow:hidden;border-radius:99px;background:var(--ui-line)}
+.wc-criterion-track span{display:block;height:100%;border-radius:inherit;background:var(--ui-primary);transition:width .45s ease}
+.wc-criterion-card p{margin:0;color:var(--ui-muted);font-size:10px;line-height:1.55}
+.wc-review-chart-card{display:grid;place-items:center;min-height:250px;padding:16px}
+.wc-radar-wrap{width:min(100%,380px);display:flex;flex-direction:column;align-items:center;gap:8px}
+.wc-radar{display:block;width:100%;max-height:270px;overflow:visible}
+.wc-radar text{fill:var(--ui-muted);font:9px 'DM Sans',sans-serif}
+.wc-radar-grid{fill:none;stroke:var(--ui-line);stroke-width:1}
+.wc-radar-axis{stroke:var(--ui-line);stroke-width:1}
+.wc-radar-score{fill:var(--ui-primary);fill-opacity:.19;stroke:var(--ui-primary);stroke-width:2.5;stroke-linejoin:round}
+.wc-radar-target{fill:none;stroke:var(--ui-success);stroke-width:1.7;stroke-dasharray:4 4}
+.wc-radar-dot{fill:var(--ui-primary);stroke:var(--ui-surface);stroke-width:1.5}
+.wc-radar-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--ui-muted);font-size:10px}
+.wc-radar-legend span{display:flex;align-items:center;gap:6px}
+.wc-radar-legend i{display:inline-block;width:18px;height:3px;border-radius:4px;background:var(--ui-primary)}
+.wc-radar-legend .wc-legend-target{height:0;border-top:2px dashed var(--ui-success);background:none}
+.wc-chart-empty{padding:28px 12px;color:var(--ui-muted);font-size:11px;text-align:center}
+@media(max-width:600px){
+ .wc-review-hero{align-items:flex-start;padding:17px;gap:12px}
+ .wc-review-ring{width:82px}
+ .wc-review-ring:before{inset:7px}
+ .wc-review-ring strong{font-size:20px}
+ .wc-review-ring span{top:53px;font-size:7px}
+ .wc-criteria-grid{grid-template-columns:1fr}
+ .wc-review-chart-card{min-height:210px;padding:10px}
+ .wc-radar text{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.wc-criterion-track span{transition:none}}

@@ -6,6 +6,8 @@
   const HISTORY_KEY="ielts_writing_checker_history_v1";
   const ENDPOINT_KEY="ielts_writing_checker_endpoint_v1";
   const DRAFT_KEY="ielts_writing_checker_draft_v2";
+  const INTEGRATION_KEY="ielts_writing_v2_integrations";
+  const MISTAKE_LINK_KEY="ielts_writing_v2_mistake_links";
   const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallback;}catch{return fallback;}};
   const words=text=>String(text||"").trim().match(/\S+/g)||[];
@@ -614,10 +616,46 @@
     }
     const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),taskType,prompt,essay,wordCount:count,remainingSeconds:remaining,overallBand:feedback.overallBand||null,feedback};
     const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));localStorage.removeItem(DRAFT_KEY);
+    integrateWritingAttempt(item);
     renderResult(feedback,label);renderHistory();
     if(errorNotice)setFeedbackState("error",errorNotice);
     else $("wcFeedbackState").hidden=true;
     if($("wcTimerStatus"))$("wcTimerStatus").textContent="Feedback saved locally";
+  }
+  function integrateWritingAttempt(item,migrating=false){
+    const integrations=read(INTEGRATION_KEY,[]);
+    if(integrations.some(entry=>String(entry.id)===String(item.id)))return;
+    const created=new Date(item.createdAt||Date.now()),date=[created.getFullYear(),String(created.getMonth()+1).padStart(2,"0"),String(created.getDate()).padStart(2,"0")].join("-");
+    const feedback=item.feedback||{},isLocal=feedback.source==="local";
+    const band=!isLocal&&Number.isFinite(Number(item.overallBand))?Number(item.overallBand):null;
+    const practiceKey="ielts_practice_sessions";
+    const sessions=read(practiceKey,read("practiceSessions",[]));
+    const sessionId=Date.now()+sessions.length;
+    const elapsed=!migrating&&setupMode==="timed"?Math.max(0,setupMinutes-Math.ceil(Math.max(0,Number(item.remainingSeconds)||0)/60)):0;
+    const session={id:sessionId,type:"Writing",detail:String(item.taskType||"Writing task"),topic:String(item.prompt||"").slice(0,500),notes:"AI Writing Checker · "+(isLocal?"Local diagnostic":"AI feedback"),band:band===null?"":band.toFixed(1),minutes:elapsed,date,sourceAttemptId:String(item.id)};
+    sessions.unshift(session);
+    localStorage.setItem(practiceKey,JSON.stringify(sessions));
+    const mistakeList=read("ielts_mistakes",[]),linked=[];
+    const annotations=Array.isArray(feedback.annotations)?feedback.annotations:[];
+    annotations.slice(0,6).forEach((annotation,index)=>{
+      const category=String(annotation?.category||"").toLowerCase();
+      const quote=String(annotation?.quote||"").trim().slice(0,400);
+      const explanation=String(annotation?.explanation||"").trim().slice(0,600);
+      const suggestion=String(annotation?.suggestion||"").trim().slice(0,500);
+      if(!["grammar","vocabulary","cohesion"].includes(category)||!quote||!suggestion)return;
+      const mistake={id:Date.now()+mistakeList.length+index,skill:"Writing",mistake:quote+(explanation?" — "+explanation:""),correct:suggestion,date};
+      mistakeList.unshift(mistake);linked.push(mistake.id);
+    });
+    if(linked.length)localStorage.setItem("ielts_mistakes",JSON.stringify(mistakeList));
+    const links=read(MISTAKE_LINK_KEY,[]);links.push({attemptId:String(item.id),mistakeIds:linked});
+    localStorage.setItem(MISTAKE_LINK_KEY,JSON.stringify(links.slice(-200)));
+    const record={id:String(item.id),date,taskType:String(item.taskType||""),source:isLocal?"local":"ai",band,wordCount:Number(item.wordCount)||0,mistakeCount:linked.length};
+    integrations.unshift(record);localStorage.setItem(INTEGRATION_KEY,JSON.stringify(integrations.slice(0,200)));
+    localStorage.setItem("ielts_writing_v2_checklist_"+date,"true");
+    window.dispatchEvent(new CustomEvent("ielts:writing-attempt-saved",{detail:{attempt:record,session,mistakes:mistakeList.filter(entry=>linked.includes(entry.id))}}));
+  }
+  function migrateExistingWritingAttempts(){
+    history().slice().reverse().forEach(item=>{if(item&&item.id!==undefined)integrateWritingAttempt(item,true);});
   }
   function taskTypeSafe(){return String(task()).slice(0,80);}
   function init(){
@@ -668,7 +706,7 @@
     $("wcFontUp")?.addEventListener("click",()=>{editorFontSize=Math.min(22,editorFontSize+1);$("wcWriteShell").style.setProperty("--wc-editor-size",editorFontSize+"px");});
     document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();saveDraft();}if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&!$("wcWorkspace").hidden){event.preventDefault();if(confirm("Submit this response for feedback?"))submit();}});
     document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft();});window.addEventListener("beforeunload",saveDraft);restoreDraft();
-    updateCounter();setConnection();renderHistory();
+    updateCounter();setConnection();migrateExistingWritingAttempts();renderHistory();
   }
   document.addEventListener("DOMContentLoaded",init);
 })();

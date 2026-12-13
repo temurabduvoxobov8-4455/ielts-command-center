@@ -26,6 +26,7 @@
         <button class="nav-button" data-page="ielts" onclick="showPage('ielts')"><span>◈</span> IELTS analytics</button>
         <button class="nav-button" data-page="practice" onclick="showPage('practice')"><span>✎</span> Practice studio</button>
         <button class="nav-button" data-page="reading" onclick="showPage('reading')"><span>▤</span> Reading library <em>40</em></button>
+        <button class="nav-button" data-page="listening" onclick="showPage('listening')"><span>♫</span> Listening studio</button>
         <button class="nav-button" data-page="writing-checker" onclick="showPage('writing-checker')"><span>✧</span> AI Writing Checker</button>
       </nav>
       <div class="sidebar-bottom">
@@ -196,6 +197,26 @@
         <section class="panel reading-workspace" id="readingWorkspace"><div class="reading-workspace-top"><div><span class="eyebrow" id="activePassageMeta">PASSAGE PRACTICE</span><h2 id="activePassageTitle">Select a passage to begin</h2></div><button class="button button-quiet" onclick="closePassage()">Close passage ×</button></div><div id="activePassageContent" class="active-passage-content"><p class="empty-state">Choose any passage from the library above. Its text and questions will appear here.</p></div></section>
         <section class="panel reading-history-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR READING RECORD</span><h3>Recent passage attempts</h3></div><span id="readingAttemptCount" class="soft-pill">0 attempts</span></div><div id="readingAttemptList" class="history-list"></div></section>
         <p class="disclaimer">All 40 texts and questions are original IELTS-style practice material, not official IELTS test content. Scores are for practice and are not official band results.</p>
+      </section>
+
+
+      <section class="page" id="page-listening">
+        <div class="page-intro"><div><span class="eyebrow">LISTEN FOR MEANING</span><h2>Listening studio</h2><p>Four original IELTS-style sections with browser speech audio or your own MP3 files.</p></div><span class="soft-pill" id="listeningProgress">0 / 4 sections</span></div>
+        <section class="panel listening-mode-panel"><div class="listening-mode-copy"><span class="eyebrow">PRACTICE SETTINGS</span><h3>Choose your listening mode</h3><p>Practice mode allows replay. Exam mode allows one play per section and locks replay after playback starts.</p></div><div class="listening-mode-actions"><button class="button button-primary" id="listeningPracticeMode" type="button" aria-pressed="true">Practice mode</button><button class="button button-outline" id="listeningExamMode" type="button" aria-pressed="false">Exam mode</button></div></section>
+        <div class="listening-layout">
+          <aside class="panel listening-sections-panel"><div class="panel-heading"><div><span class="eyebrow">TEST STRUCTURE</span><h3>Four sections</h3></div></div><div id="listeningSectionNav" class="listening-section-nav"></div><div class="listening-overall-stat"><span>Overall accuracy</span><strong id="listeningOverallAccuracy">—</strong><small id="listeningAttemptTotal">No attempts yet</small></div></aside>
+          <div class="listening-main-column">
+            <section class="panel listening-workspace">
+              <div class="listening-section-heading"><div><span class="eyebrow" id="listeningSectionEyebrow">SECTION 1</span><h2 id="listeningSectionTitle">Booking a community workshop</h2><p id="listeningSectionDescription">Listen carefully and answer the questions.</p></div><span class="soft-pill" id="listeningQuestionCount">4 questions</span></div>
+              <div class="listening-audio-card"><div class="listening-audio-copy"><span class="eyebrow">AUDIO PLAYER</span><strong id="listeningAudioLabel">Browser voice · English</strong><small id="listeningAudioStatus" aria-live="polite">Ready to play</small></div><div class="listening-audio-controls"><button class="button button-primary" id="listeningPlayButton" type="button">▶ Play audio</button><audio id="listeningAudioPlayer" class="listening-audio-player" preload="metadata"></audio></div><div class="listening-audio-options"><label class="listening-file-label">Use your MP3 <input id="listeningMp3Input" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg"></label><label class="listening-url-label">Or audio URL <input id="listeningAudioUrl" type="url" placeholder="https://example.com/audio.mp3"><button class="button button-outline" id="listeningUseUrl" type="button">Use URL</button></label><label class="listening-rate-label">Speech speed <select id="listeningSpeechRate"><option value="0.85">0.85×</option><option value="0.95" selected>0.95×</option><option value="1">1.0×</option><option value="1.1">1.1×</option></select></label></div><p class="listening-audio-note">Browser speech uses an available English voice. Uploaded files are used in this browser session; an audio URL can be reused later.</p></div>
+              <div class="listening-questions-heading"><div><span class="eyebrow">QUESTION SET</span><h3>Answer all questions</h3></div><span class="soft-pill" id="listeningAnswerProgress">0 / 4 answered</span></div>
+              <div id="listeningQuestionHost" class="listening-question-host"></div>
+              <div class="listening-actions"><button class="button button-outline" id="listeningResetButton" type="button">Reset answers</button><button class="button button-primary" id="listeningSubmitButton" type="button">Submit section</button></div><div id="listeningFeedback" class="listening-feedback" aria-live="polite"></div>
+            </section>
+            <section class="panel listening-analytics-panel"><div class="panel-heading"><div><span class="eyebrow">YOUR PERFORMANCE</span><h3>Section accuracy</h3></div><span class="soft-pill">Local analytics</span></div><div id="listeningSectionAnalytics" class="listening-analytics-grid"></div></section>
+          </div>
+        </div>
+        <p class="disclaimer">All scripts and questions are original IELTS-style practice material, not official IELTS content. This short practice set cannot produce an official Listening band score.</p>
       </section>
 
       <nav class="mobile-nav" aria-label="Main navigation">

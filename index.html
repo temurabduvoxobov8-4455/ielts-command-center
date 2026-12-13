@@ -184,7 +184,38 @@
             <p class="ui-field-hint">Preview only: these examples demonstrate the visual components. Interactive Writing Checker behaviour will be added in later stages.</p>
           </div>
         </details>
-        <div class="writing-checker-grid">
+        <section class="wc-setup" id="wcSetup" aria-labelledby="wcSetupTitle">
+  <div class="wc-setup-heading"><span class="ui-kicker">YOUR NEXT WRITING SESSION</span><h2 id="wcSetupTitle">Set up your writing task</h2><p>Choose a task, prepare your question and decide how you want to practise.</p></div>
+  <div class="wc-setup-card">
+    <div class="wc-setup-step">
+      <div class="wc-setup-step-heading"><span class="wc-setup-step-number">01</span><div><h3>Choose your task</h3><p>Select the IELTS Writing format you want to practise.</p></div></div>
+      <div class="wc-setup-task-grid" role="group" aria-label="IELTS Writing task type">
+        <button class="wc-setup-task is-selected" type="button" data-wc-task="Task 2 — Essay" aria-pressed="true"><span class="wc-setup-task-icon">✎</span><span class="wc-setup-task-copy"><strong>Task 2 Essay</strong><small>40 minutes · 250+ words</small></span><span class="wc-setup-check" aria-hidden="true">✓</span></button>
+        <button class="wc-setup-task" type="button" data-wc-task="Task 1 — Academic" aria-pressed="false"><span class="wc-setup-task-icon">▥</span><span class="wc-setup-task-copy"><strong>Academic Task 1</strong><small>20 minutes · 150+ words</small></span><span class="wc-setup-check" aria-hidden="true">✓</span></button>
+        <button class="wc-setup-task" type="button" data-wc-task="Task 1 — General Training" aria-pressed="false"><span class="wc-setup-task-icon">▤</span><span class="wc-setup-task-copy"><strong>General Task 1</strong><small>20 minutes · 150+ words</small></span><span class="wc-setup-check" aria-hidden="true">✓</span></button>
+      </div>
+    </div>
+    <div class="wc-setup-divider"></div>
+    <div class="wc-setup-step">
+      <div class="wc-setup-step-heading"><span class="wc-setup-step-number">02</span><div><h3>Prepare your question</h3><p>Paste your own prompt or generate an IELTS-style practice question.</p></div></div>
+      <div class="wc-setup-prompt-tools"><label class="ui-field" for="wcSetupCategory"><span class="ui-field-label">Topic filter</span><select id="wcSetupCategory" class="ui-control"><option value="All">All topics</option><option>Education</option><option>Technology</option><option>Environment</option><option>Society</option><option>Health</option><option>Work</option></select></label><button class="wc-setup-random" id="wcRandomPrompt" type="button"><span aria-hidden="true">✦</span> Random prompt</button></div>
+      <label class="ui-field" for="wcSetupPrompt"><span class="ui-field-label">Your question / task prompt</span><textarea id="wcSetupPrompt" class="ui-control wc-setup-prompt" rows="4" placeholder="Paste your IELTS Writing question here…"></textarea><span class="ui-field-hint">You can edit a generated prompt or paste a question from your own practice materials.</span></label>
+      <div class="ui-field wc-setup-visual" id="wcSetupVisualWrap" hidden><label for="wcSetupVisual">Diagram / chart description <span class="ui-field-hint">(Optional for Academic Task 1)</span></label><textarea id="wcSetupVisual" class="ui-control" rows="3" placeholder="Describe or note the key data shown in the chart, graph, map or process…"></textarea></div>
+    </div>
+    <div class="wc-setup-divider"></div>
+    <div class="wc-setup-step">
+      <div class="wc-setup-step-heading"><span class="wc-setup-step-number">03</span><div><h3>Choose your practice mode</h3><p>Set your conditions before you begin.</p></div></div>
+      <div class="wc-setup-mode-grid" role="group" aria-label="Writing practice mode">
+        <button class="wc-setup-mode is-selected" type="button" data-wc-mode="timed" aria-pressed="true"><span class="wc-setup-mode-icon">◷</span><span><strong>Timed · Exam mode</strong><small>Practise against a time limit.</small></span><span class="wc-setup-check">✓</span></button>
+        <button class="wc-setup-mode" type="button" data-wc-mode="untimed" aria-pressed="false"><span class="wc-setup-mode-icon">∞</span><span><strong>Untimed · Practice mode</strong><small>Take your time and focus on accuracy.</small></span><span class="wc-setup-check">✓</span></button>
+      </div>
+      <div class="wc-setup-duration" id="wcSetupDuration"><div><strong>Time limit</strong><small>Adjust in 5-minute steps.</small></div><div class="wc-setup-stepper"><button type="button" id="wcTimeMinus" aria-label="Decrease time by five minutes">−</button><strong id="wcSetupMinutes">40 min</strong><button type="button" id="wcTimePlus" aria-label="Increase time by five minutes">+</button></div></div>
+    </div>
+    <div class="wc-setup-footer"><div class="wc-setup-assurance"><span aria-hidden="true">✓</span><span>Your choices can be changed before you submit.</span></div><button class="button button-primary wc-setup-start" id="wcStartWriting" type="button">Start writing <span aria-hidden="true">→</span></button></div>
+  </div>
+  <p class="wc-setup-disclaimer">AI feedback is an educational estimate, not an official IELTS score or a substitute for a qualified examiner.</p>
+</section>
+<div id="wcWorkspace" hidden><div class="writing-checker-grid">
           <section class="panel writing-editor-panel">
             <div class="writing-editor-toolbar">
               <label class="form-label">IELTS task<select id="wcTaskType"><option value="Task 2 — Essay">Task 2 — Essay · 40 min</option><option value="Task 1 — Academic">Task 1 — Academic · 20 min</option><option value="Task 1 — General Training">Task 1 — General Training · 20 min</option></select></label>
@@ -208,6 +239,7 @@
           </aside>
         </div>
         <section class="panel wc-results-panel" id="wcResults" aria-live="polite"><div class="panel-heading"><div><span class="eyebrow">AFTER SUBMISSION</span><h3>Writing feedback</h3></div><span class="soft-pill">FOUR CRITERIA</span></div><p class="empty-state">Submit a response to see criterion estimates, strengths and revision priorities.</p></section>
+        </div>
       </section>
 
       <section class="page" id="page-reading">

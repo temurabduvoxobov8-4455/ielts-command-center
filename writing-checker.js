@@ -80,6 +80,7 @@
     remaining=setupMinutes*60;stopTimer("Timer ready");
     if($("wcTimerStatus"))$("wcTimerStatus").textContent=setupMode==="timed"?"Timed session ready":"Untimed practice";
     if($("wcClock"))$("wcClock").textContent=setupMode==="timed"?formatTime(remaining):"UNTIMED";
+    if($("wcTimerRing"))$("wcTimerRing").style.setProperty("--wc-timer-progress",String(setupMode==="timed"?Math.max(0,Math.min(100,remaining/(setupMinutes*60)*100)):100));
     if($("wcStartTimer"))$("wcStartTimer").hidden=setupMode!=="timed";
     if($("wcResetTimer"))$("wcResetTimer").hidden=setupMode!=="timed";
     $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;if($("wcActiveTask"))$("wcActiveTask").textContent=setupTaskType.replace(" — "," · ");if($("wcModeLabel"))$("wcModeLabel").textContent=setupMode==="timed"?"Timed · Exam mode":"Untimed · Practice mode";if($("wcEssay"))$("wcEssay").spellcheck=setupMode==="untimed";updateCounter();saveDraft();

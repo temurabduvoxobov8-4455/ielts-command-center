@@ -1679,3 +1679,103 @@ html[data-theme="dark"] .listening-map-cell{background:#202c40;border-color:#394
 html[data-theme="dark"] .reading-question-instructions,html[data-theme="dark"] .reading-question-column .reading-question{background:var(--surface)}
 @media(max-width:1000px){.reading-practice-layout{grid-template-columns:1fr}.reading-question-column{position:static}}
 @media(max-width:600px){.reading-question-column .reading-question{padding:11px}.passage-actions{align-items:stretch}.passage-actions button{flex:1}.passage-actions .soft-pill{width:100%;text-align:center}}
+
+
+/* IELTS WRITING STUDIO · DESIGN SYSTEM FOUNDATION v1 */
+:root{
+  --ui-canvas:var(--bg);
+  --ui-surface:var(--surface);
+  --ui-surface-raised:#ffffff;
+  --ui-ink:var(--ink);
+  --ui-muted:var(--muted);
+  --ui-line:var(--line);
+  --ui-primary:var(--blue);
+  --ui-primary-hover:var(--blue-dark);
+  --ui-primary-soft:var(--blue-soft,#edf2ff);
+  --ui-success:var(--green);
+  --ui-success-soft:var(--green-soft,#e8f7f1);
+  --ui-warning:var(--amber);
+  --ui-warning-soft:var(--amber-soft,#fff5e5);
+  --ui-danger:#cf5964;
+  --ui-danger-soft:#fff0f1;
+  --ui-info:#4779c8;
+  --ui-info-soft:#edf5ff;
+  --ui-radius-xs:7px;
+  --ui-radius-sm:10px;
+  --ui-radius-md:14px;
+  --ui-radius-lg:18px;
+  --ui-radius-xl:22px;
+  --ui-shadow-sm:0 2px 8px rgba(26,43,78,.045);
+  --ui-shadow-md:0 8px 26px rgba(26,43,78,.065);
+  --ui-shadow-lg:0 16px 42px rgba(26,43,78,.10);
+  --ui-focus:0 0 0 3px rgba(65,105,225,.16);
+  --ui-ease:cubic-bezier(.2,.75,.25,1);
+}
+html[data-theme="dark"]{
+  --ui-surface-raised:#202c40;
+  --ui-danger-soft:#3a252d;
+  --ui-info-soft:#1f3049;
+  --ui-success-soft:#18382f;
+  --ui-warning-soft:#3b3020;
+  --ui-shadow-sm:0 2px 8px rgba(0,0,0,.16);
+  --ui-shadow-md:0 8px 26px rgba(0,0,0,.2);
+  --ui-shadow-lg:0 16px 42px rgba(0,0,0,.28);
+  --ui-focus:0 0 0 3px rgba(112,145,255,.22);
+}
+/* Layout primitives */
+.ui-stack{display:grid;gap:14px;min-width:0}
+.ui-stack-sm{gap:8px}
+.ui-stack-lg{gap:20px}
+.ui-inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ui-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ui-divider{height:1px;background:var(--ui-line);border:0;margin:4px 0}
+/* Labels, chips and states */
+.ui-kicker{display:block;color:var(--ui-muted);font-size:10px;font-weight:800;letter-spacing:1.35px;text-transform:uppercase}
+.ui-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:27px;padding:5px 10px;border:1px solid var(--ui-line);border-radius:999px;background:var(--ui-surface);color:var(--ui-muted);font-size:10px;font-weight:750;letter-spacing:.35px;line-height:1.2}
+.ui-chip-primary{background:var(--ui-primary-soft);border-color:transparent;color:var(--ui-primary)}
+.ui-chip-success{background:var(--ui-success-soft);border-color:transparent;color:var(--ui-success)}
+.ui-chip-warning{background:var(--ui-warning-soft);border-color:transparent;color:var(--ui-warning)}
+.ui-chip-danger{background:var(--ui-danger-soft);border-color:transparent;color:var(--ui-danger)}
+.ui-status{display:inline-flex;align-items:center;gap:7px;color:var(--ui-muted);font-size:11px;font-weight:650}
+.ui-status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:0 0 7px}
+.ui-status-success{color:var(--ui-success)}
+.ui-status-warning{color:var(--ui-warning)}
+.ui-status-danger{color:var(--ui-danger)}
+/* Cards and metric surfaces */
+.ui-card{min-width:0;padding:18px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:var(--ui-surface);box-shadow:var(--ui-shadow-sm)}
+.ui-card-raised{box-shadow:var(--ui-shadow-md)}
+.ui-card-muted{background:var(--ui-canvas);box-shadow:none}
+.ui-metric{display:grid;gap:5px;min-width:0}
+.ui-metric-label{color:var(--ui-muted);font-size:11px;font-weight:650}
+.ui-metric-value{color:var(--ui-ink);font:800 27px/1.15 Manrope,'DM Sans',sans-serif;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.ui-metric-note{color:var(--ui-muted);font-size:10px;line-height:1.45}
+/* Inputs and accessible focus */
+.ui-field{display:grid;gap:7px;min-width:0}
+.ui-field>label,.ui-field-label{color:var(--ui-muted);font-size:11px;font-weight:750}
+.ui-control{width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-sm);background:var(--ui-surface);color:var(--ui-ink);outline:none;transition:border-color .18s var(--ui-ease),box-shadow .18s var(--ui-ease)}
+.ui-control:focus-visible{border-color:var(--ui-primary);box-shadow:var(--ui-focus)}
+.ui-control:disabled{opacity:.58;cursor:not-allowed}
+.ui-control[aria-invalid="true"]{border-color:var(--ui-danger)}
+.ui-field-hint{color:var(--ui-muted);font-size:10px;line-height:1.5}
+.ui-field-error{color:var(--ui-danger);font-size:10px;line-height:1.5}
+/* Progress, timers and loading states */
+.ui-progress{height:8px;overflow:hidden;border-radius:999px;background:var(--ui-line)}
+.ui-progress>span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ui-primary),#8299f4);transition:width .3s var(--ui-ease)}
+.ui-timer{font:800 28px/1.1 Manrope,'DM Sans',sans-serif;letter-spacing:-.8px;font-variant-numeric:tabular-nums;color:var(--ui-ink)}
+.ui-skeleton{position:relative;overflow:hidden;min-height:12px;border-radius:7px;background:var(--ui-line)}
+.ui-skeleton:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:ui-skeleton-shimmer 1.5s infinite}
+@keyframes ui-skeleton-shimmer{to{transform:translateX(100%)}}
+.ui-empty{display:grid;justify-items:center;gap:8px;padding:28px 18px;border:1px dashed var(--ui-line);border-radius:var(--ui-radius-md);color:var(--ui-muted);text-align:center}
+.ui-empty strong{color:var(--ui-ink);font-size:13px}
+.ui-empty p{max-width:360px;margin:0;font-size:11px;line-height:1.55}
+/* Motion and reduced-motion support */
+.ui-interactive{transition:transform .18s var(--ui-ease),box-shadow .18s var(--ui-ease),border-color .18s var(--ui-ease)}
+.ui-interactive:hover{transform:translateY(-2px);box-shadow:var(--ui-shadow-md)}
+@media(prefers-reduced-motion:reduce){
+  .ui-interactive,.ui-progress>span,.ui-control{transition:none}
+  .ui-skeleton:after{animation:none}
+}
+@media(max-width:600px){
+  .ui-card{padding:14px}
+  .ui-metric-value{font-size:24px}
+}

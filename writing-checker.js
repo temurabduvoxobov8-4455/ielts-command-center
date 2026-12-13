@@ -75,7 +75,7 @@
   function startWritingSetup(){
     const prompt=$("wcSetupPrompt")?.value.trim()||"",visual=$("wcSetupVisual")?.value.trim()||"";
     $("wcTaskType").value=setupTaskType;
-    $("wcPrompt").value=prompt+(visual?"\\n\\nVisual description: "+visual:"");
+    $("wcPrompt").value=prompt+(visual?"\n\nVisual description: "+visual:"");
     remaining=setupMinutes*60;stopTimer("Timer ready");
     if($("wcTimerStatus"))$("wcTimerStatus").textContent=setupMode==="timed"?"Timed session ready":"Untimed practice";
     if($("wcClock"))$("wcClock").textContent=setupMode==="timed"?formatTime(remaining):"UNTIMED";
@@ -97,7 +97,7 @@
     if($("wcStartTimer"))$("wcStartTimer").textContent="Resume timer";
   }
   function startTimer(){
-    if(running)return;
+    if(setupMode!=="timed"||running)return;
     if(remaining<=0)remaining=task().startsWith("Task 1")?1200:2400;
     running=true;
     if($("wcTimerStatus"))$("wcTimerStatus").textContent="Timer running";
@@ -109,7 +109,7 @@
   }
   function resetTimer(){
     stopTimer("Timer reset");
-    remaining=task().startsWith("Task 1")?1200:2400;
+    remaining=setupMinutes*60;
     updateCounter();
     if($("wcStartTimer"))$("wcStartTimer").textContent="Start timer";
   }

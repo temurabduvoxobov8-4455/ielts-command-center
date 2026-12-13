@@ -9,10 +9,16 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="IELTS Command Center — Your Personal Study Space">
   <meta property="og:description" content="Track your IELTS preparation, practise with purpose and make measurable progress.">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>IELTS Command Center</title>
+  <script>(function(){try{var saved=localStorage.getItem("ielts_theme");var theme=saved==="dark"||saved==="light"?saved:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
 </head>
 <body>
   <div class="app-shell">
@@ -299,6 +305,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-check-compat.js"></script>
   <script src="firebase-config.js"></script>
+  <script src="js/ui/icons.js"></script>
+  <script src="js/ui/theme.js"></script>
   <script src="app.js"></script>
   <script src="listening.js"></script>
   <script src="writing-checker.js"></script>

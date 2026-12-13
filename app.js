@@ -128,7 +128,7 @@ const readingPassages = passageSeeds.map((row,index)=>({
 function showPage(name) {
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id==="page-"+name));
   document.querySelectorAll(".nav-button,.mobile-nav button").forEach(button=>button.classList.toggle("active",button.dataset.page===name));
-  const titles={dashboard:["YOUR STUDY OVERVIEW","Dashboard"],ielts:["MEASURE WHAT MATTERS","IELTS analytics"],practice:["BUILD BETTER HABITS","Practice studio"],reading:["ACADEMIC READING PRACTICE","Reading library"],"writing-checker":["CRITERIA-BASED FEEDBACK","AI Writing Checker"]};
+  const titles={dashboard:["YOUR STUDY OVERVIEW","Dashboard"],ielts:["MEASURE WHAT MATTERS","IELTS analytics"],practice:["BUILD BETTER HABITS","Practice studio"],reading:["ACADEMIC READING PRACTICE","Reading library"],listening:["LISTEN FOR MEANING","Listening studio"],"writing-checker":["CRITERIA-BASED FEEDBACK","AI Writing Checker"]};
   const pageTitle=titles[name]||titles.dashboard;
   if($("pageEyebrow"))$("pageEyebrow").textContent=pageTitle[0];
   if($("pageTitle"))$("pageTitle").textContent=pageTitle[1];

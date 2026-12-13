@@ -5,10 +5,11 @@
   const $=id=>document.getElementById(id);
   const HISTORY_KEY="ielts_writing_checker_history_v1";
   const ENDPOINT_KEY="ielts_writing_checker_endpoint_v1";
+  const DRAFT_KEY="ielts_writing_checker_draft_v2";
   const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const read=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key));return value??fallback;}catch{return fallback;}};
   const words=text=>String(text||"").trim().match(/\S+/g)||[];
-  let remaining=2400,timer=null,running=false;
+  let remaining=2400,timer=null,running=false,deadline=0,saveHandle=null,editorFontSize=17;
   let setupTaskType="Task 2 — Essay",setupMode="timed",setupMinutes=40;
   const promptBank={
     "Task 2 — Essay":{
@@ -81,32 +82,57 @@
     if($("wcClock"))$("wcClock").textContent=setupMode==="timed"?formatTime(remaining):"UNTIMED";
     if($("wcStartTimer"))$("wcStartTimer").hidden=setupMode!=="timed";
     if($("wcResetTimer"))$("wcResetTimer").hidden=setupMode!=="timed";
-    $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;updateCounter();
+    $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;if($("wcActiveTask"))$("wcActiveTask").textContent=setupTaskType.replace(" — "," · ");if($("wcModeLabel"))$("wcModeLabel").textContent=setupMode==="timed"?"Timed · Exam mode":"Untimed · Practice mode";if($("wcEssay"))$("wcEssay").spellcheck=setupMode==="untimed";updateCounter();saveDraft();
     $("wcEssay")?.focus();$("wcWorkspace")?.scrollIntoView({behavior:"smooth",block:"start"});
     if(setupMode==="timed")startTimer();
   }
   function updateCounter(){
-    const count=words($("wcEssay")?.value).length;
+    const essay=$("wcEssay")?.value||"",count=words(essay).length,taskOne=task().startsWith("Task 1"),minimum=taskOne?150:250;
+    const paragraphs=essay.split("\n\n").map(x=>x.trim()).filter(Boolean).length;
+    const sentences=essay.split(/[.!?]+/).map(x=>x.trim()).filter(Boolean).length;
     if($("wcWordCount"))$("wcWordCount").textContent=count+" words";
-    const taskOne=task().startsWith("Task 1");
+    if($("wcWordRingValue"))$("wcWordRingValue").textContent=count;
+    if($("wcWordRing"))$("wcWordRing").style.setProperty("--wc-word-progress",String(Math.min(100,count/minimum*100)));
     if($("wcTargetWords"))$("wcTargetWords").textContent=taskOne?"Task 1 target: 150+ words":"Task 2 target: 250+ words";
+    if($("wcMinInstruction"))$("wcMinInstruction").textContent="Minimum "+minimum+" words";
+    if($("wcWordProgressLabel"))$("wcWordProgressLabel").textContent=count+" / "+minimum+" words";
+    if($("wcWordProgressFill"))$("wcWordProgressFill").style.width=Math.min(100,count/minimum*100)+"%";
+    if($("wcWordProgress"))$("wcWordProgress").classList.toggle("is-complete",count>=minimum);
+    if($("wcWordProgressState"))$("wcWordProgressState").textContent=count>=minimum?"Minimum reached ✓":"Below minimum · "+Math.max(0,minimum-count)+" to go";
+    if($("wcCharacterCount"))$("wcCharacterCount").textContent=essay.length+" characters";
+    if($("wcParagraphCount"))$("wcParagraphCount").textContent=paragraphs+" paragraphs";
+    if($("wcSentenceCount"))$("wcSentenceCount").textContent=sentences+" sentences";
     if($("wcClock"))$("wcClock").textContent=setupMode==="timed"?formatTime(remaining):"UNTIMED";
   }
+  function saveDraft(){
+    if(!$("wcEssay"))return;
+    const draft={taskType:task(),prompt:$("wcPrompt")?.value||"",essay:$("wcEssay").value||"",remaining,mode:setupMode,minutes:setupMinutes,updatedAt:Date.now()};
+    try{localStorage.setItem(DRAFT_KEY,JSON.stringify(draft));if($("wcSaveState"))$("wcSaveState").textContent="Saved locally";if($("wcSavedAt"))$("wcSavedAt").textContent="Draft saved · "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}catch{}
+  }
+  function scheduleSave(){if($("wcSaveState"))$("wcSaveState").textContent="Saving…";clearTimeout(saveHandle);saveHandle=setTimeout(saveDraft,650);}
+  function restoreDraft(){
+    let draft;try{draft=JSON.parse(localStorage.getItem(DRAFT_KEY)||"null");}catch{return;}
+    if(!draft||(!draft.essay&&!draft.prompt)||Date.now()-Number(draft.updatedAt||0)>604800000)return;
+    if(!confirm("Resume your saved writing draft?"))return;
+    $("wcTaskType").value=draft.taskType||"Task 2 — Essay";$("wcPrompt").value=draft.prompt||"";$("wcEssay").value=draft.essay||"";
+    setupMode=draft.mode==="untimed"?"untimed":"timed";setupMinutes=Math.max(5,Number(draft.minutes)||40);remaining=Math.max(0,Number(draft.remaining)||setupMinutes*60);
+    $("wcSetup").hidden=true;$("wcWorkspace").hidden=false;
+    if($("wcActiveTask"))$("wcActiveTask").textContent=task().replace(" — "," · ");
+    if($("wcModeLabel"))$("wcModeLabel").textContent=setupMode==="timed"?"Timed · Exam mode":"Untimed · Practice mode";
+    $("wcEssay").spellcheck=setupMode==="untimed";updateCounter();if(setupMode==="timed"&&remaining>0)startTimer();
+  }
   function stopTimer(message){
-    if(timer)clearInterval(timer);timer=null;running=false;
+    if(timer)clearInterval(timer);timer=null;running=false;deadline=0;
     if($("wcTimerStatus"))$("wcTimerStatus").textContent=message||"Timer stopped";
     if($("wcStartTimer"))$("wcStartTimer").textContent="Resume timer";
   }
   function startTimer(){
     if(setupMode!=="timed"||running)return;
-    if(remaining<=0)remaining=task().startsWith("Task 1")?1200:2400;
-    running=true;
+    if(remaining<=0)remaining=setupMinutes*60;
+    deadline=Date.now()+remaining*1000;running=true;
     if($("wcTimerStatus"))$("wcTimerStatus").textContent="Timer running";
     if($("wcStartTimer"))$("wcStartTimer").textContent="Pause timer";
-    timer=setInterval(()=>{
-      remaining=Math.max(0,remaining-1);updateCounter();
-      if(remaining===0){stopTimer("Time is up — submit when ready.");}
-    },1000);
+    timer=setInterval(()=>{remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000));updateCounter();scheduleSave();if(remaining===0)stopTimer("Time is up — you can keep writing.");},250);
   }
   function resetTimer(){
     stopTimer("Timer reset");
@@ -210,16 +236,17 @@
   function taskTypeSafe(){return String(task()).slice(0,80);}
   function init(){
     if(!$("wcEssay"))return;
-    $("wcEssay").addEventListener("input",updateCounter);
+    $("wcEssay").addEventListener("input",()=>{updateCounter();scheduleSave();});
+    $("wcPrompt").addEventListener("input",scheduleSave);
     document.querySelectorAll("[data-wc-task]").forEach(button=>button.addEventListener("click",()=>setSetupTask(button.dataset.wcTask)));
     document.querySelectorAll("[data-wc-mode]").forEach(button=>button.addEventListener("click",()=>setSetupMode(button.dataset.wcMode)));
     $("wcRandomPrompt")?.addEventListener("click",randomSetupPrompt);
     $("wcTimeMinus")?.addEventListener("click",()=>{setupMinutes=Math.max(5,setupMinutes-5);updateSetupControls();});
     $("wcTimePlus")?.addEventListener("click",()=>{setupMinutes=Math.min(120,setupMinutes+5);updateSetupControls();});
     $("wcStartWriting")?.addEventListener("click",startWritingSetup);
-    $("wcTaskType").addEventListener("change",resetTimer);
+    $("wcTaskType").addEventListener("change",()=>{resetTimer();updateCounter();saveDraft();if($("wcActiveTask"))$("wcActiveTask").textContent=task().replace(" — "," · ");});
     $("wcStartTimer").addEventListener("click",()=>running?stopTimer("Timer paused"):startTimer());
-    $("wcResetTimer").addEventListener("click",resetTimer);
+    $("wcResetTimer").addEventListener("click",()=>{if(confirm("Reset the writing timer?"))resetTimer();});
     $("wcSubmit").addEventListener("click",submit);
     $("wcSaveEndpoint").addEventListener("click",()=>{
       const value=$("wcEndpoint").value.trim();
@@ -227,6 +254,12 @@
       localStorage.setItem(ENDPOINT_KEY,value);setConnection();
     });
     setSetupTask(setupTaskType);setSetupMode(setupMode);updateSetupControls();
+    $("wcTogglePrompt")?.addEventListener("click",()=>{const hidden=$("wcPromptColumn").classList.toggle("is-collapsed");$("wcWriteGrid").classList.toggle("is-prompt-hidden",hidden);$("wcTogglePrompt").textContent=hidden?"Show task":"Hide task";$("wcTogglePrompt").setAttribute("aria-expanded",String(!hidden));});
+    $("wcFocusMode")?.addEventListener("click",()=>{const active=$("wcWriteShell").classList.toggle("is-focus");$("wcFocusMode").setAttribute("aria-pressed",String(active));$("wcFocusMode").textContent=active?"Exit focus":"Focus mode";});
+    $("wcFontDown")?.addEventListener("click",()=>{editorFontSize=Math.max(14,editorFontSize-1);$("wcWriteShell").style.setProperty("--wc-editor-size",editorFontSize+"px");});
+    $("wcFontUp")?.addEventListener("click",()=>{editorFontSize=Math.min(22,editorFontSize+1);$("wcWriteShell").style.setProperty("--wc-editor-size",editorFontSize+"px");});
+    document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();saveDraft();}if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&!$("wcWorkspace").hidden){event.preventDefault();if(confirm("Submit this response for feedback?"))submit();}});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)saveDraft();});window.addEventListener("beforeunload",saveDraft);restoreDraft();
     updateCounter();setConnection();renderHistory();
   }
   document.addEventListener("DOMContentLoaded",init);

@@ -66,3 +66,17 @@ Practice mode allows replay. Exam mode limits each section to one playback. Defa
 4. Switch to Exam mode, play a section once, and verify the play button is locked.
 5. Answer and submit a section; verify the score, analytics and Mistake notebook.
 6. Refresh and confirm saved attempt analytics remain.
+
+
+## Reading Studio
+
+The Reading library contains 40 original IELTS-style passages. Each passage now has four practice questions: main idea multiple choice, True/False/Not Given, short-answer key term, and matching the overall heading. Each passage has a 20-minute practice timer, immediate explanations, saved attempt history and accuracy, and incorrect answers are sent to the Mistake notebook. The library is practice material, not official IELTS content; four-question passage results are not converted into an official IELTS band score.
+
+### Reading test checklist
+1. Open Reading library and search/filter the 40 passages.
+2. Open a passage and check the two-column reading/questions layout.
+3. Start the timer and confirm it counts down.
+4. Answer all four question types and submit.
+5. Confirm correct answers, explanations and score out of 4 appear.
+6. Confirm the attempt is saved, completion progress updates and incorrect answers appear in Mistake notebook.
+7. Refresh and confirm reading history and completion progress remain.

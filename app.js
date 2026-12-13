@@ -257,12 +257,20 @@ function saveProfile(event){
 /* Dashboard intelligence · derived only from existing local records */
 const THEME_KEY="ielts_theme";
 function applyTheme(theme){
-  const dark=theme==="dark";
-  document.documentElement.dataset.theme=dark?"dark":"light";
+  const value=window.IELTSTheme?window.IELTSTheme.apply(theme,false):(theme==="dark"?"dark":"light");
   const button=$("themeToggle");
-  if(button){button.textContent=dark?"☼":"◐";button.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");button.title=dark?"Switch to light mode":"Switch to dark mode";}
+  if(button){
+    button.setAttribute("aria-label",value==="dark"?"Switch to light mode":"Switch to dark mode");
+    button.title=value==="dark"?"Switch to light mode":"Switch to dark mode";
+    button.setAttribute("aria-pressed",String(value==="dark"));
+    if(window.IELTSIcons)button.replaceChildren(window.IELTSIcons.create(value==="dark"?"sun":"moon","icon theme-icon"));
+  }
 }
-function toggleTheme(){const next=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem(THEME_KEY,next);applyTheme(next);}
+function toggleTheme(){
+  if(window.IELTSTheme){window.IELTSTheme.toggle();return;}
+  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  localStorage.setItem(THEME_KEY,next);applyTheme(next);
+}
 function renderWritingIntegrationStats(){
   const attempts=readJSON("ielts_writing_checker_history_v1",[]).filter(item=>item&&item.id!==undefined);
   const scored=attempts.filter(item=>item.feedback?.source!=="local"&&Number.isFinite(Number(item.overallBand)));
@@ -328,7 +336,7 @@ window.addEventListener("ielts:writing-attempt-saved",event=>{
   renderMistakes();renderPracticeSessions();updateDashboardCounts();renderBandJourney();renderActivityHeatmap();renderWritingIntegrationStats();
 });
 
-function init(){applyTheme(localStorage.getItem(THEME_KEY)||"light");if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
+function init(){applyTheme(localStorage.getItem(THEME_KEY)||(window.IELTSTheme?window.IELTSTheme.getPreferred():"light"));if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
 
 
 /* Signature interaction: cursor reveals hidden editorial typography. */

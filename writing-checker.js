@@ -190,12 +190,59 @@
     const overall=Number(data.overallBand);if(!Number.isFinite(overall)||overall<0||overall>9)throw new Error("The AI response contained an invalid overall estimate.");
     return data;
   }
-  async function requestFeedback(taskType,prompt,essay){
-    const url=endpoint();if(!url)throw new Error("Set your Cloudflare Worker URL before requesting AI feedback.");
-    const response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({taskType,prompt,essay})});
-    const payload=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(payload.error||"AI service returned HTTP "+response.status);
-    return validateFeedback(payload.feedback||payload);
+  let feedbackController=null,feedbackProgressTimer=null,lastSubmission=null;
+  function feedbackError(message,code){const error=new Error(message);error.code=code;return error;}
+  async function requestFeedback(taskType,prompt,essay,signal){
+    const url=endpoint();
+    if(!url)throw feedbackError("The Cloudflare Worker URL has not been added yet. Add it in the connection settings to enable AI feedback.","not_configured");
+    let response;
+    try{
+      response=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({taskType,prompt,essay}),signal});
+    }catch(error){
+      if(error.name==="AbortError")throw error;
+      if(!navigator.onLine)throw feedbackError("Your device appears to be offline. Reconnect to the internet and try again.","offline");
+      throw feedbackError("The AI service could not be reached. Check your connection and Worker URL, then retry.","network");
+    }
+    let payload;
+    try{payload=await response.json();}
+    catch{throw feedbackError("The service response was not valid JSON. Check the Worker deployment and try again.","invalid_response");}
+    if(!response.ok){
+      if(response.status===429)throw feedbackError("The AI service is receiving too many requests. Wait a moment before trying again.","rate_limit");
+      if(response.status>=500)throw feedbackError("The AI service is temporarily unavailable (HTTP "+response.status+"). Try again shortly.","service");
+      throw feedbackError(String(payload?.error||"The request was rejected (HTTP "+response.status+"). Check the Worker configuration."),"request");
+    }
+    try{return validateFeedback(payload.feedback||payload);}
+    catch(error){throw feedbackError(error.message||"The AI response did not match the expected feedback format.","invalid_response");}
+  }
+  function setFeedbackState(mode,message){
+    const host=$("wcFeedbackState");if(!host)return;
+    host.hidden=false;host.replaceChildren();host.className="wc-feedback-state";
+    if(mode==="loading"){
+      host.classList.add("is-loading");
+      const title=document.createElement("strong");title.textContent="Analysing your writing";
+      const copy=document.createElement("p");copy.id="wcFeedbackProgressText";copy.textContent=message||"Preparing your feedback…";
+      const skeleton=document.createElement("div");skeleton.className="wc-feedback-skeleton";skeleton.setAttribute("aria-hidden","true");
+      skeleton.innerHTML='<span></span><span></span><span></span><span></span>';
+      const cancel=document.createElement("button");cancel.type="button";cancel.className="button button-outline wc-feedback-cancel";cancel.textContent="Cancel request";cancel.addEventListener("click",()=>feedbackController?.abort());
+      host.append(title,copy,skeleton,cancel);
+      return;
+    }
+    if(mode==="error"){
+      host.classList.add("is-error");
+      const title=document.createElement("strong");title.textContent="AI feedback unavailable";
+      const copy=document.createElement("p");copy.textContent=message;
+      const actions=document.createElement("div");actions.className="wc-feedback-state-actions";
+      const retry=document.createElement("button");retry.type="button";retry.className="button button-primary";retry.textContent="Try again";retry.addEventListener("click",()=>{if(lastSubmission)submit(true);});
+      const dismiss=document.createElement("button");dismiss.type="button";dismiss.className="button button-outline";dismiss.textContent="Dismiss";dismiss.addEventListener("click",()=>{host.hidden=true;});
+      actions.append(retry,dismiss);host.append(title,copy,actions);return;
+    }
+    host.classList.add("is-info");
+    const copy=document.createElement("p");copy.textContent=message;host.append(copy);
+  }
+  function updateOfflineBanner(){
+    const banner=$("wcOfflineBanner");if(!banner)return;
+    banner.hidden=navigator.onLine;
+    if(!navigator.onLine)banner.textContent="You are offline. Your draft is still saved in this browser, but AI feedback needs an internet connection.";
   }
   function localAnalysis(prompt,essay,taskType){
     const tokens=words(essay),lower=essay.toLowerCase();
@@ -224,21 +271,54 @@
     priorities.push("Check task coverage, grammar, evidence and precise vocabulary manually; this local tool cannot judge IELTS band descriptors reliably.");
     return {source:"local",overallComment:"Browser-only diagnostic, not an AI assessment and not an IELTS band score. It checks surface features only.",strengths,priorities,vocabularySuggestions:[],weakSentences:[],localStats:{wordCount:tokens.length,paragraphCount:paragraphs.length,linkingWords:foundLinks,repeatedWords:repeated,averageSentenceLength,taskFit,minimumWords:minWords}};
   }
-  async function submit(){
+  async function submit(isRetry=false){
+    if(feedbackController)return;
     const essay=$("wcEssay").value.trim(),prompt=$("wcPrompt").value.trim(),taskType=taskTypeSafe(),count=words(essay).length;
     if(count<20){alert("Please write at least 20 words before submitting.");return;}
     if(count>4000){alert("Please keep the response under 4,000 words.");return;}
     stopTimer("Submitted");
+    lastSubmission={essay,prompt,taskType,count};
     const button=$("wcSubmit");button.disabled=true;button.textContent="Analysing…";
-    renderResult(null,"Analysing your response. This may take a short moment.");
-    let feedback,label;
-    try{feedback=await requestFeedback(taskType,prompt,essay);label="AI ESTIMATE · "+taskType;}
-    catch(error){feedback=localAnalysis(prompt,essay,taskType);label="LOCAL CHECK · AI unavailable";}
+    feedbackController=new AbortController();
+    const progressMessages=["Checking your response against the four IELTS criteria…","Reviewing task coverage, organisation and vocabulary…","Preparing clear revision priorities…"];
+    let progressIndex=0;
+    setFeedbackState("loading",progressMessages[0]);
+    feedbackProgressTimer=setInterval(()=>{
+      progressIndex=(progressIndex+1)%progressMessages.length;
+      const node=$("wcFeedbackProgressText");if(node)node.textContent=progressMessages[progressIndex];
+    },2600);
+    let feedback,label,errorNotice="";
+    try{
+      feedback=await requestFeedback(taskType,prompt,essay,feedbackController.signal);
+      label="AI ESTIMATE · "+taskType;
+      $("wcFeedbackState").hidden=true;
+    }catch(error){
+      if(error.name==="AbortError"){
+        setFeedbackState("info","The request was cancelled. Your writing remains in the editor and your draft is saved locally.");
+        button.disabled=false;button.textContent="Submit for feedback";
+        clearInterval(feedbackProgressTimer);feedbackProgressTimer=null;feedbackController=null;saveDraft();return;
+      }
+      const messages={
+        not_configured:"Worker not configured: add your Cloudflare Worker HTTPS URL in the connection panel. A browser-only diagnostic will be shown instead.",
+        offline:"You are offline. Your draft is safe locally; reconnect and use Try again for AI feedback.",
+        network:"Network error: the AI endpoint could not be reached. Check your internet connection and Worker URL.",
+        rate_limit:"Rate limit reached: the AI service is busy. Wait briefly, then choose Try again.",
+        invalid_response:"Invalid AI response: the Worker returned data that does not match the required feedback format.",
+        service:error.message,
+        request:error.message
+      };
+      errorNotice=messages[error.code]||error.message||"The AI request failed unexpectedly.";
+      feedback=localAnalysis(prompt,essay,taskType);label="LOCAL CHECK · AI unavailable";
+    }finally{
+      clearInterval(feedbackProgressTimer);feedbackProgressTimer=null;feedbackController=null;
+      button.disabled=false;button.textContent="Submit for feedback";
+    }
     const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString(),taskType,prompt,essay,wordCount:count,remainingSeconds:remaining,overallBand:feedback.overallBand||null,feedback};
     const items=history();items.unshift(item);localStorage.setItem(HISTORY_KEY,JSON.stringify(items.slice(0,40)));localStorage.removeItem(DRAFT_KEY);
     renderResult(feedback,label);renderHistory();
+    if(errorNotice)setFeedbackState("error",errorNotice);
+    else $("wcFeedbackState").hidden=true;
     if($("wcTimerStatus"))$("wcTimerStatus").textContent="Feedback saved locally";
-    button.disabled=false;button.textContent="Submit for feedback";
   }
   function taskTypeSafe(){return String(task()).slice(0,80);}
   function init(){
@@ -254,7 +334,8 @@
     $("wcTaskType").addEventListener("change",()=>{resetTimer();updateCounter();saveDraft();if($("wcActiveTask"))$("wcActiveTask").textContent=task().replace(" — "," · ");});
     $("wcStartTimer").addEventListener("click",()=>running?stopTimer("Timer paused"):startTimer());
     $("wcResetTimer").addEventListener("click",()=>{if(confirm("Reset the writing timer?"))resetTimer();});
-    $("wcSubmit").addEventListener("click",submit);
+    $("wcSubmit").addEventListener("click",()=>submit());
+    window.addEventListener("online",updateOfflineBanner);window.addEventListener("offline",updateOfflineBanner);updateOfflineBanner();
     $("wcSaveEndpoint").addEventListener("click",()=>{
       const value=$("wcEndpoint").value.trim();
       if(value){try{const parsed=new URL(value);if(parsed.protocol!=="https:")throw new Error();}catch{alert("Please enter a valid HTTPS Worker URL.");return;}}

@@ -185,8 +185,8 @@ function submitPassage(auto=false){if(passageSubmitted||!activePassageId)return;
 function closePassage(){if(passageInterval)clearInterval(passageInterval);activePassageId=null;passageRunning=false;passageSubmitted=false;$("activePassageTitle").textContent="Select a passage to begin";$("activePassageMeta").textContent="PASSAGE PRACTICE";$("activePassageContent").innerHTML='<p class="empty-state">Choose any passage from the library above. Its text and questions will appear here.</p>';renderPassageLibrary();}
 function renderReadingAttempts(){const host=$("readingAttemptList");if(!host)return;if($("readingAttemptCount"))$("readingAttemptCount").textContent=readingAttempts.length+" attempts";host.innerHTML=readingAttempts.length?readingAttempts.slice(0,10).map(a=>'<div class="attempt-item"><div><strong>'+safeText(a.title)+'</strong><br><span>'+safeText(formatDate(a.date))+' · '+a.score+'/'+a.total+'</span></div><strong>'+Math.round(a.score/a.total*100)+'%</strong></div>').join(""):'<p class="empty-state">Your completed passages will appear here.</p>';}
 function updateDashboardCounts(){if($("practiceCompleted"))$("practiceCompleted").textContent=practiceSessions.length;if($("readingCompleted"))$("readingCompleted").textContent=new Set(readingAttempts.filter(a=>a.completed).map(a=>a.passageId)).size;}
-function exportIELTSBackup(){const data={version:2,exportedAt:new Date().toISOString(),totalStudySeconds,studyDays:readJSON(STORAGE.days,[]),scores:readJSON(STORAGE.scores,{}),scoreHistory,mistakes,practiceSessions,readingAttempts,checklist:readJSON(checklistKey(),[])};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="ielts-command-center-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded.");}
-function importIELTSBackup(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data!=="object")throw new Error("Invalid backup");if(!confirm("Restore this backup? Existing local records will be replaced."))return;totalStudySeconds=Number(data.totalStudySeconds)||0;localStorage.setItem(STORAGE.study,String(totalStudySeconds));writeJSON(STORAGE.days,Array.isArray(data.studyDays)?data.studyDays:[]);writeJSON(STORAGE.scores,data.scores||{});scoreHistory=Array.isArray(data.scoreHistory)?data.scoreHistory:[];mistakes=Array.isArray(data.mistakes)?data.mistakes:[];practiceSessions=Array.isArray(data.practiceSessions)?data.practiceSessions:[];readingAttempts=Array.isArray(data.readingAttempts)?data.readingAttempts:[];writeJSON(STORAGE.history,scoreHistory);writeJSON(STORAGE.mistakes,mistakes);writeJSON(STORAGE.practice,practiceSessions);writeJSON(STORAGE.reading,readingAttempts);if(Array.isArray(data.checklist))writeJSON(checklistKey(),data.checklist);refreshApp();toast("Backup restored.");}catch(error){toast("Could not read this backup file.");}const input=$("backupFile");if(input)input.value="";};reader.readAsText(file);}
+function exportIELTSBackup(){const data={version:3,exportedAt:new Date().toISOString(),totalStudySeconds,studyDays:readJSON(STORAGE.days,[]),scores:readJSON(STORAGE.scores,{}),scoreHistory,mistakes,practiceSessions,readingAttempts,checklist:readJSON(checklistKey(),[]),writingCheckerHistory:localStorage.getItem("ielts_writing_checker_history_v1"),writingCheckerDraft:localStorage.getItem("ielts_writing_checker_draft_v2"),writingIntegrations:readJSON("ielts_writing_v2_integrations",[]),writingMistakeLinks:readJSON("ielts_writing_v2_mistake_links",[])};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="ielts-command-center-backup-"+today()+".json";a.click();URL.revokeObjectURL(url);toast("Backup downloaded.");}
+function importIELTSBackup(file){if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data!=="object")throw new Error("Invalid backup");if(!confirm("Restore this backup? Existing local records will be replaced."))return;totalStudySeconds=Number(data.totalStudySeconds)||0;localStorage.setItem(STORAGE.study,String(totalStudySeconds));writeJSON(STORAGE.days,Array.isArray(data.studyDays)?data.studyDays:[]);writeJSON(STORAGE.scores,data.scores||{});scoreHistory=Array.isArray(data.scoreHistory)?data.scoreHistory:[];mistakes=Array.isArray(data.mistakes)?data.mistakes:[];practiceSessions=Array.isArray(data.practiceSessions)?data.practiceSessions:[];readingAttempts=Array.isArray(data.readingAttempts)?data.readingAttempts:[];writeJSON(STORAGE.history,scoreHistory);writeJSON(STORAGE.mistakes,mistakes);writeJSON(STORAGE.practice,practiceSessions);writeJSON(STORAGE.reading,readingAttempts);if(Array.isArray(data.checklist))writeJSON(checklistKey(),data.checklist);if(typeof data.writingCheckerHistory==="string")localStorage.setItem("ielts_writing_checker_history_v1",data.writingCheckerHistory);if(typeof data.writingCheckerDraft==="string")localStorage.setItem("ielts_writing_checker_draft_v2",data.writingCheckerDraft);if(Array.isArray(data.writingIntegrations))writeJSON("ielts_writing_v2_integrations",data.writingIntegrations);if(Array.isArray(data.writingMistakeLinks))writeJSON("ielts_writing_v2_mistake_links",data.writingMistakeLinks);if(Array.isArray(data.writingIntegrations))localStorage.setItem("ielts_writing_v2_checklist_"+today(),String(data.writingIntegrations.some(item=>item.date===today())));refreshApp();toast("Backup restored.");}catch(error){toast("Could not read this backup file.");}const input=$("backupFile");if(input)input.value="";};reader.readAsText(file);}
 function toast(message){const old=document.querySelector(".toast");if(old)old.remove();const el=document.createElement("div");el.className="toast";el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),2600);}
 
 /* First-visit profile */
@@ -263,6 +263,14 @@ function applyTheme(theme){
   if(button){button.textContent=dark?"☼":"◐";button.setAttribute("aria-label",dark?"Switch to light mode":"Switch to dark mode");button.title=dark?"Switch to light mode":"Switch to dark mode";}
 }
 function toggleTheme(){const next=document.documentElement.dataset.theme==="dark"?"light":"dark";localStorage.setItem(THEME_KEY,next);applyTheme(next);}
+function renderWritingIntegrationStats(){
+  const attempts=readJSON("ielts_writing_checker_history_v1",[]).filter(item=>item&&item.id!==undefined);
+  const scored=attempts.filter(item=>item.feedback?.source!=="local"&&Number.isFinite(Number(item.overallBand)));
+  const average=scored.length?scored.reduce((sum,item)=>sum+Number(item.overallBand),0)/scored.length:null;
+  if($("writingAnalyticsMeta"))$("writingAnalyticsMeta").textContent=attempts.length+" Writing Checker submissions · "+(average===null?"no AI band average":"AI average "+average.toFixed(1));
+  const complete=localStorage.getItem("ielts_writing_v2_checklist_"+today())==="true";
+  if($("writingChecklistStatus"))$("writingChecklistStatus").textContent="Daily writing practice: "+(complete?"completed ✓":"not completed");
+}
 function renderBandJourney(){
   const saved=readJSON(STORAGE.scores,{}),vals=["listening","reading","writing","speaking"].map(k=>Number(saved[k])).filter(v=>Number.isFinite(v)&&v>=0&&v<=9);
   const current=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:5,goal=Number(readJSON(GOALS_KEY,{}).band)||7,pos=Math.max(0,Math.min(100,(current-5)/4*100));
@@ -286,12 +294,40 @@ function renderSmartPlan(){
   host.innerHTML=tasks.map((t,i)=>'<article class="smart-task"><span class="smart-task-index">0'+(i+1)+'</span><div><strong>'+safeText(t.title)+'</strong><small>'+safeText(t.detail)+'</small></div><em>'+t.time+'</em></article>').join("");
 }
 function renderActivityHeatmap(){
-  const host=$("activityHeatmap");if(!host)return;const todayDate=new Date(today()+"T12:00:00"),cells=[];
-  for(let i=27;i>=0;i--){const d=new Date(todayDate);d.setDate(todayDate.getDate()-i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-"),seconds=Number(localStorage.getItem(dailyStudyKey(key)))||0,level=seconds===0?0:seconds<900?1:seconds<1800?2:seconds<3600?3:4;cells.push('<span class="heat-cell level-'+level+'" title="'+key+' · '+Math.round(seconds/60)+' study min" aria-label="'+key+', '+Math.round(seconds/60)+' study minutes"></span>');}
+  const host=$("activityHeatmap");if(!host)return;
+  const writing=readJSON("ielts_writing_v2_integrations",[]),writingByDate={};
+  writing.forEach(item=>{if(item&&item.date)writingByDate[item.date]=(writingByDate[item.date]||0)+1;});
+  const todayDate=new Date(today()+"T12:00:00"),cells=[];
+  for(let i=27;i>=0;i--){
+    const d=new Date(todayDate);d.setDate(todayDate.getDate()-i);
+    const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+    const seconds=Number(localStorage.getItem(dailyStudyKey(key)))||0,writingCount=writingByDate[key]||0;
+    const studyLevel=seconds===0?0:seconds<900?1:seconds<1800?2:seconds<3600?3:4;
+    const level=Math.max(studyLevel,Math.min(4,writingCount));
+    cells.push('<span class="heat-cell level-'+level+'" title="'+key+' · '+Math.round(seconds/60)+' study min · '+writingCount+' writing attempts" aria-label="'+key+', '+Math.round(seconds/60)+' study minutes, '+writingCount+' writing attempts"></span>');
+  }
   host.innerHTML=cells.join("");
 }
 
-function refreshApp(){renderUserProfile();renderWeeklyGoals();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();renderBandJourney();renderSmartPlan();renderActivityHeatmap();}
+function refreshApp(){renderUserProfile();renderWeeklyGoals();updateStudyTimeDisplay();updateStudyStreak();loadChecklist();loadCurrentScores();renderScoreHistory();renderMistakes();renderPracticeSessions();renderPassageLibrary();renderReadingAttempts();updateDashboardCounts();renderBandJourney();renderSmartPlan();renderActivityHeatmap();renderWritingIntegrationStats();}
+window.addEventListener("ielts:writing-attempt-saved",event=>{
+  const detail=event.detail||{},session=detail.session,newMistakes=Array.isArray(detail.mistakes)?detail.mistakes:[];
+  if(session&&!practiceSessions.some(item=>String(item.id)===String(session.id))){
+    practiceSessions.unshift(session);writeJSON(STORAGE.practice,practiceSessions);
+  }
+  let mistakesChanged=false;
+  newMistakes.forEach(item=>{
+    if(item&&!mistakes.some(existing=>String(existing.id)===String(item.id))){mistakes.unshift(item);mistakesChanged=true;}
+  });
+  if(mistakesChanged)writeJSON(STORAGE.mistakes,mistakes);
+  const writingTask=[...document.querySelectorAll(".task")].find(node=>/writing practice|write an essay|writing task/i.test(node.textContent||""));
+  if(writingTask){
+    const checkbox=writingTask.querySelector("input[type=checkbox]");
+    if(checkbox&&!checkbox.checked){checkbox.checked=true;updateProgress();}
+  }
+  renderMistakes();renderPracticeSessions();updateDashboardCounts();renderBandJourney();renderActivityHeatmap();renderWritingIntegrationStats();
+});
+
 function init(){applyTheme(localStorage.getItem(THEME_KEY)||"light");if(!getUserProfile())openProfileEditor();renderUserProfile();if($("todayLabel"))$("todayLabel").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});renderFocusTimer();refreshApp();window.addEventListener("resize",()=>{if($("page-ielts").classList.contains("active"))drawScoreChart();});}
 
 

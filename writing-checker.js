@@ -212,7 +212,7 @@
   }
 
   function renderAnnotatedResponse(host,data){
-    const essay=String(lastSubmission?.essay||$("wcEssay")?.value||"");
+    const essay=String($("wcEssay")?.value||lastSubmission?.essay||"");
     const raw=Array.isArray(data.annotations)?data.annotations.slice(0,80):[];
     const allowed=new Set(["grammar","vocabulary","cohesion","strength"]);
     const normalised=[];
@@ -252,8 +252,9 @@
     const explanation=document.createElement("p");explanation.className="wc-annotation-explanation";
     const suggestion=document.createElement("div");suggestion.className="wc-annotation-suggestion";
     detail.append(detailTop,quoteNode,explanation,suggestion);
-    const marks=[];
+    const marks=[];let activeMark=null;
     function showDetail(entry,button){
+      activeMark=button;
       detailCategory.textContent=entry.category.charAt(0).toUpperCase()+entry.category.slice(1);
       quoteNode.textContent="“"+entry.quote+"”";explanation.textContent=entry.explanation;
       suggestion.replaceChildren();
@@ -261,7 +262,8 @@
       detail.hidden=false;marks.forEach(mark=>mark.setAttribute("aria-expanded",String(mark===button)));
       close.focus();
     }
-    close.addEventListener("click",()=>{detail.hidden=true;marks.forEach(mark=>mark.setAttribute("aria-expanded","false"));});
+    close.addEventListener("click",()=>{detail.hidden=true;marks.forEach(mark=>mark.setAttribute("aria-expanded","false"));activeMark?.focus();});
+    detail.addEventListener("keydown",event=>{if(event.key==="Escape"){event.preventDefault();detail.hidden=true;marks.forEach(mark=>mark.setAttribute("aria-expanded","false"));activeMark?.focus();}});
     function applyFilter(category){
       activeFilter=category;
       filters.querySelectorAll("button").forEach(button=>{const active=button.dataset.filter===category;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});

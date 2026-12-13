@@ -209,6 +209,92 @@
     const hero='<section class="wc-review-hero"><div class="wc-review-hero-copy"><span class="ui-kicker">'+safe(label||"AI FEEDBACK")+'</span><h3>'+(local?"Writing diagnostics":"Your writing overview")+'</h3><p>'+safe(data.overallComment||"Use these estimates as revision guidance, not an official IELTS result.")+'</p><div class="wc-review-target"><span class="ui-chip '+(delta!==null&&delta>=0?"ui-chip-success":"ui-chip-primary")+'">'+safe(local?"No official band estimate":targetText)+'</span></div></div><div class="wc-review-score"><div class="wc-ring wc-review-ring" style="--wc-ring-value:'+ring+'"><strong>'+(overall===null?"—":overall.toFixed(1))+'</strong><span>'+(local?"NO BAND":"OVERALL")+'</span></div><span class="wc-band '+bandClass+'">'+(overall===null?"Diagnostic":"Band "+overall.toFixed(1))+'</span></div></section>';
     host.innerHTML=hero+'<section class="wc-review-section"><div class="wc-review-section-heading"><div><span class="ui-kicker">IELTS ASSESSMENT</span><h4>Four assessment criteria</h4></div><span class="ui-chip">0–9 SCALE</span></div><div class="wc-criteria-grid">'+cards+'</div></section><section class="wc-review-section"><div class="wc-review-section-heading"><div><span class="ui-kicker">PERFORMANCE PROFILE</span><h4>Criterion comparison</h4></div></div><div class="wc-review-chart-card ui-card">'+chart+'</div></section>'+stats+'<div class="wc-feedback-columns"><div><h4>Strengths</h4><ul class="wc-feedback-list">'+strengths+'</ul><h4>Revision priorities</h4><ul class="wc-feedback-list">'+priorities+'</ul></div><div><h4>Vocabulary improvements</h4><ul class="wc-feedback-list">'+vocabulary+'</ul></div></div><h4>Sentences to review</h4>'+weak+'<p class="disclaimer">'+(local?"Local checks cannot reliably estimate IELTS scores.":"AI-generated educational estimate only. Official IELTS scores are awarded by trained examiners.")+'</p>';
     renderAnnotatedResponse(host,data);
+    renderActionableReview(host,data);
+  }
+
+  function renderActionableReview(host,data){
+    const section=(kickerText,titleText,chipText)=>{
+      const node=document.createElement("section");node.className="wc-review-section wc-actionable-section";
+      const head=document.createElement("div");head.className="wc-review-section-heading";
+      const copy=document.createElement("div");
+      const kicker=document.createElement("span");kicker.className="ui-kicker";kicker.textContent=kickerText;
+      const title=document.createElement("h4");title.textContent=titleText;copy.append(kicker,title);head.append(copy);
+      if(chipText){const chip=document.createElement("span");chip.className="ui-chip";chip.textContent=chipText;head.append(chip);}
+      node.append(head);return node;
+    };
+    const priorities=Array.isArray(data.priorities)?data.priorities.slice(0,8):[];
+    const prioritySection=section("YOUR NEXT STEPS","Revision priorities",priorities.length+" actions");
+    const priorityList=document.createElement("div");priorityList.className="wc-priority-list";
+    priorities.forEach((item,index)=>{
+      const value=typeof item==="string"?{title:item}:item&&typeof item==="object"?item:{title:String(item)};
+      const card=document.createElement("label");card.className="wc-priority-item ui-card";
+      const check=document.createElement("input");check.type="checkbox";check.className="wc-priority-check";check.setAttribute("aria-label","Mark priority "+(index+1)+" complete");
+      const content=document.createElement("span");content.className="wc-priority-copy";
+      const top=document.createElement("span");top.className="wc-priority-top";
+      const title=document.createElement("strong");title.textContent=String(value.title||value.action||value.task||"Revision task").slice(0,240);
+      const level=document.createElement("span");level.className="wc-priority-level";level.textContent=String(value.impact||value.priority||(["High","High","Medium","Medium"][index]||"Review")).slice(0,24);
+      top.append(title,level);content.append(top);
+      if(value.reason||value.description){const reason=document.createElement("span");reason.className="wc-priority-reason";reason.textContent=String(value.reason||value.description).slice(0,600);content.append(reason);}
+      check.addEventListener("change",()=>{card.classList.toggle("is-complete",check.checked);});
+      card.append(check,content);priorityList.append(card);
+    });
+    if(!priorities.length){const empty=document.createElement("p");empty.className="wc-actionable-empty";empty.textContent="No specific revision priorities were returned. Review the four criterion notes above.";priorityList.append(empty);}
+    prioritySection.append(priorityList);host.append(prioritySection);
+
+    const improved=typeof data.improvedParagraph==="string"?data.improvedParagraph.trim():String(data.improvedParagraph?.text||data.improvedParagraph?.paragraph||"").trim();
+    const upgrade=section("MODEL UPGRADE","A stronger version","LEARNING EXAMPLE");
+    const upgradeCard=document.createElement("div");upgradeCard.className="wc-model-upgrade ui-card";
+    const upgradeNote=document.createElement("p");upgradeNote.className="wc-model-upgrade-note";upgradeNote.textContent="Compare the structure, precision and grammar with your original. This is a learning example, not a paragraph to memorise.";
+    upgradeCard.append(upgradeNote);
+    const paragraph=document.createElement("p");paragraph.className="wc-model-upgrade-text";paragraph.textContent=improved||"A model paragraph will appear here when the AI service returns one.";
+    upgradeCard.append(paragraph);
+    const upgradeActions=document.createElement("div");upgradeActions.className="wc-model-upgrade-actions";
+    if(improved){
+      const copy=document.createElement("button");copy.type="button";copy.className="button button-outline";copy.textContent="Copy improved paragraph";copy.addEventListener("click",()=>copyReviewText(improved,copy));upgradeActions.append(copy);
+      const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent="Insert at cursor";insert.addEventListener("click",()=>{
+        const editor=$("wcEssay");if(!editor)return;
+        const start=editor.selectionStart??editor.value.length,end=editor.selectionEnd??start;
+        editor.setRangeText(improved,start,end,"end");editor.focus();updateCounter();scheduleSave();
+        insert.textContent="Inserted";insert.disabled=true;
+      });upgradeActions.append(insert);
+    }
+    upgradeCard.append(upgradeActions);upgrade.append(upgradeCard);host.append(upgrade);
+
+    const phrases=Array.isArray(data.usefulPhrases)?data.usefulPhrases.slice(0,10):[];
+    const phraseSection=section("LANGUAGE TOOLKIT","Useful phrases",phrases.length+" suggestions");
+    const phraseGrid=document.createElement("div");phraseGrid.className="wc-phrase-grid";
+    phrases.forEach(item=>{
+      const value=typeof item==="string"?{phrase:item}:item&&typeof item==="object"?item:{phrase:String(item)};
+      const card=document.createElement("article");card.className="wc-phrase-card ui-card";
+      const phrase=document.createElement("strong");phrase.textContent=String(value.phrase||value.expression||value.text||"").slice(0,180);
+      const meaning=document.createElement("p");meaning.textContent=String(value.meaning||value.use||value.function||"Use only when it fits the meaning and tone.").slice(0,300);
+      card.append(phrase,meaning);
+      if(value.example){const example=document.createElement("small");example.textContent=String(value.example).slice(0,400);card.append(example);}
+      const copy=document.createElement("button");copy.type="button";copy.className="wc-phrase-copy";copy.textContent="Copy phrase";copy.addEventListener("click",()=>copyReviewText(phrase.textContent,copy));card.append(copy);
+      phraseGrid.append(card);
+    });
+    if(!phrases.length){const empty=document.createElement("p");empty.className="wc-actionable-empty";empty.textContent="Useful phrases will appear here when the AI service returns suggestions.";phraseGrid.append(empty);}
+    phraseSection.append(phraseGrid);host.append(phraseSection);
+
+    const actionBar=document.createElement("div");actionBar.className="wc-review-action-bar";actionBar.setAttribute("aria-label","Review actions");
+    const actionLabel=document.createElement("span");actionLabel.className="wc-review-action-label";actionLabel.textContent="Keep improving";
+    const copyEssay=document.createElement("button");copyEssay.type="button";copyEssay.className="button button-outline";copyEssay.textContent="Copy my essay";copyEssay.addEventListener("click",()=>copyReviewText(String(lastSubmission?.essay||$("wcEssay")?.value||""),copyEssay));
+    const back=document.createElement("button");back.type="button";back.className="button button-primary";back.textContent="Back to editor";back.addEventListener("click",()=>{$("wcEssay")?.focus();$("wcEssay")?.scrollIntoView({behavior:"smooth",block:"center"});});
+    actionBar.append(actionLabel,copyEssay,back);
+    if(improved){const copyUpgrade=document.createElement("button");copyUpgrade.type="button";copyUpgrade.className="button button-outline";copyUpgrade.textContent="Copy model paragraph";copyUpgrade.addEventListener("click",()=>copyReviewText(improved,copyUpgrade));actionBar.insertBefore(copyUpgrade,copyEssay);}
+    host.append(actionBar);
+  }
+
+  async function copyReviewText(value,button){
+    const textValue=String(value||"");if(!textValue)return;
+    try{
+      if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(textValue);
+      else{
+        const temp=document.createElement("textarea");temp.value=textValue;temp.setAttribute("readonly","");temp.style.position="fixed";temp.style.opacity="0";document.body.append(temp);temp.select();
+        const copied=document.execCommand("copy");temp.remove();if(!copied)throw new Error("Copy command unavailable");
+      }
+      const original=button.textContent;button.textContent="Copied";button.classList.add("is-copied");setTimeout(()=>{button.textContent=original;button.classList.remove("is-copied");},1600);
+    }catch{button.textContent="Copy unavailable";setTimeout(()=>{button.textContent=button.dataset.originalLabel||"Copy";},1600);}
   }
 
   function renderAnnotatedResponse(host,data){
